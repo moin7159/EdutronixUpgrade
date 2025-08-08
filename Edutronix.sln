@@ -5,6 +5,10 @@ VisualStudioVersion = 17.14.36310.24 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Edutronix", "Edutronix\Edutronix.csproj", "{D7535E8B-0F10-4DAB-BBC1-09714D5FA901}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataAccess", "DataAccess\DataAccess.csproj", "{F87435D0-BE73-440B-B35D-6D5E7CF390D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DataModel", "DataModel\DataModel.csproj", "{61291FB3-F00A-4CDA-95A5-63DC10E5B33D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{D7535E8B-0F10-4DAB-BBC1-09714D5FA901}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D7535E8B-0F10-4DAB-BBC1-09714D5FA901}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D7535E8B-0F10-4DAB-BBC1-09714D5FA901}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F87435D0-BE73-440B-B35D-6D5E7CF390D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F87435D0-BE73-440B-B35D-6D5E7CF390D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F87435D0-BE73-440B-B35D-6D5E7CF390D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F87435D0-BE73-440B-B35D-6D5E7CF390D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61291FB3-F00A-4CDA-95A5-63DC10E5B33D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61291FB3-F00A-4CDA-95A5-63DC10E5B33D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61291FB3-F00A-4CDA-95A5-63DC10E5B33D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61291FB3-F00A-4CDA-95A5-63DC10E5B33D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
