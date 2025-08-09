@@ -8,6 +8,7 @@ namespace Edutronix.Repositry.Interface
         public Task<DataReturn> singleProfessional(Guid id);
         public Task<DataReturn> professionalProfile(Guid Id);
         public Task<DataReturn> updateProfessional(ProfessionalUpdateDTO professionalUpdateDTO);
-        //public Task<DataReturn> professionalPhotoUpload(Guid teacherLoginId, IFormFile file);
+        public Task<DataReturn> professionalPhotoUpload(Guid professionalLoginId, IFormFile file);
+        public Task<DataReturn> professionalList(Guid id);
     }
 }

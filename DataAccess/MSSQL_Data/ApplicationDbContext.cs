@@ -1,6 +1,7 @@
 ﻿using DataAccess.TableConfiguration;
 using DataModel.Model.Franchise;
 using DataModel.Model.Guest;
+using DataModel.Model.Lists;
 using DataModel.Model.Professional;
 using DataModel.Model.School;
 using DataModel.Model.Student;
@@ -23,6 +24,18 @@ namespace DataAccess.MSSQL_Data
         public DbSet<Franchise_Master> franchise_Masters { get; set; }
         public DbSet<Professional_Master> professional_Masters { get; set; }
         public DbSet<Guest_Master> guest_Masters { get; set; }
+        public DbSet<StateList> stateLists { get; set; }
+        public DbSet<BloodGroupList> bloodGroupLists { get; set; }
+        public DbSet<NationList> nationLists { get; set; }
+        public DbSet<ReligionList> religionLists { get; set; }
+        public DbSet<CastCategoryList> castCategoryLists { get; set; }
+        public DbSet<OccupationList> occupationLists { get; set; }
+        public DbSet<GenderList> genderLists { get; set; }
+        public DbSet<GovtIDList> govtIDLists { get; set; }
+        public DbSet<QualificationList> qualificationLists { get; set; }
+        public DbSet<StatusList> statusLists { get; set; }
+        public DbSet<DesignationList> designationLists { get; set; }
+        public DbSet<ProfessionList> professionLists { get; set; }
 
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
@@ -42,6 +55,18 @@ namespace DataAccess.MSSQL_Data
             modelBuilder.ApplyConfiguration(new Franchise_MasterConfig());
             modelBuilder.ApplyConfiguration(new Professional_MasterConfig());
             modelBuilder.ApplyConfiguration(new Guest_MasterConfig());
+            modelBuilder.ApplyConfiguration(new StateList_Config());
+            modelBuilder.ApplyConfiguration(new BloodGroupList_Config());
+            modelBuilder.ApplyConfiguration(new NationList_Config());
+            modelBuilder.ApplyConfiguration(new ReligionList_Config());
+            modelBuilder.ApplyConfiguration(new CastCategoryList_Config());
+            modelBuilder.ApplyConfiguration(new OccupationList_Config());
+            modelBuilder.ApplyConfiguration(new GenderList_Config());
+            modelBuilder.ApplyConfiguration(new GovtIDList_Config());
+            modelBuilder.ApplyConfiguration(new QualificationList_Config());
+            modelBuilder.ApplyConfiguration(new StatusList_Config());
+            modelBuilder.ApplyConfiguration(new DesignationList_Config());
+            modelBuilder.ApplyConfiguration(new ProfessionList_Config());
         }
     }
 }

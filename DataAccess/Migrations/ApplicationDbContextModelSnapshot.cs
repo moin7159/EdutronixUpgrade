@@ -182,6 +182,264 @@ namespace DataAccess.Migrations
                     b.ToTable("guest_Masters");
                 });
 
+            modelBuilder.Entity("DataModel.Model.Lists.BloodGroupList", b =>
+                {
+                    b.Property<int>("BG_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BG_ID"));
+
+                    b.Property<string>("BloodGroupCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BloodGroupName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("BG_ID");
+
+                    b.ToTable("bloodGroupLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.CastCategoryList", b =>
+                {
+                    b.Property<int>("CAST_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CAST_ID"));
+
+                    b.Property<string>("CastCategoryCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CastCategoryName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CAST_ID");
+
+                    b.ToTable("castCategoryLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.DesignationList", b =>
+                {
+                    b.Property<int>("DESIGNATION_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DESIGNATION_ID"));
+
+                    b.Property<string>("DESIGNATION_NAME")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Level")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.HasKey("DESIGNATION_ID");
+
+                    b.ToTable("designationLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.GenderList", b =>
+                {
+                    b.Property<int>("GENDER_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GENDER_ID"));
+
+                    b.Property<string>("GenderCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenderName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GENDER_ID");
+
+                    b.ToTable("genderLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.GovtIDList", b =>
+                {
+                    b.Property<int>("GOVT_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GOVT_ID"));
+
+                    b.Property<string>("GovtIDCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GovtIDName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GOVT_ID");
+
+                    b.ToTable("govtIDLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.NationList", b =>
+                {
+                    b.Property<int>("NATION_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NATION_ID"));
+
+                    b.Property<string>("ISDCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NationCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NationName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UTCTimezone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("NATION_ID");
+
+                    b.ToTable("nationLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.OccupationList", b =>
+                {
+                    b.Property<int>("OCCUOATION_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OCCUOATION_ID"));
+
+                    b.Property<string>("OccupationName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("OCCUOATION_ID");
+
+                    b.ToTable("occupationLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.ProfessionList", b =>
+                {
+                    b.Property<int>("PROF_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PROF_ID"));
+
+                    b.Property<string>("Profession")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProfessionCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("PROF_ID");
+
+                    b.ToTable("professionLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.QualificationList", b =>
+                {
+                    b.Property<int>("QUALI_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("QUALI_ID"));
+
+                    b.Property<string>("Qualification")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QualificationCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("QUALI_ID");
+
+                    b.ToTable("qualificationLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.ReligionList", b =>
+                {
+                    b.Property<int>("RELIGION_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RELIGION_ID"));
+
+                    b.Property<string>("ReligionName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("RELIGION_ID");
+
+                    b.ToTable("religionLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.StateList", b =>
+                {
+                    b.Property<int>("STATE_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("STATE_ID"));
+
+                    b.Property<string>("StateCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StateName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("STATE_ID");
+
+                    b.ToTable("stateLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.StatusList", b =>
+                {
+                    b.Property<int>("STATUS_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("STATUS_ID"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Level")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("STATUS")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("STATUS_ID");
+
+                    b.ToTable("statusLists");
+                });
+
             modelBuilder.Entity("DataModel.Model.Professional.Professional_Master", b =>
                 {
                     b.Property<int>("PROFESSIONAL_ID")

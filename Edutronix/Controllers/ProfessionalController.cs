@@ -119,5 +119,75 @@ namespace Edutronix.Controllers
 
         }
 
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> ProfessionalPhotoUpload(Guid professionalLoginId, IFormFile file)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            if (LoginId != professionalLoginId)
+            {
+                _response.IsSuccess = false;
+                _response.Result = null;
+                _response.Messages = "Invalid Token / Login ID";
+                _response.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(_response);
+            }
+            var response = await _professional.professionalPhotoUpload(professionalLoginId, file);
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Message;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+
+            return Ok(_response);
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> ProfessionalList([FromBody] Guid id)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            if (LoginId != id)
+            {
+                _response.IsSuccess = false;
+                _response.Result = null;
+                _response.Messages = "Invalid Token / Login ID";
+                _response.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(_response);
+            }
+
+            var response = await _professional.professionalList(id);
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
     }
 }

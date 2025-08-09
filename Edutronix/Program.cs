@@ -18,6 +18,7 @@ builder.Services.AddCors();
 builder.Services.AddDbContext<ApplicationDbContext>(option => option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
+builder.Services.AddScoped<IDatalist, Datalist>();
 
 var key = builder.Configuration.GetValue<string>("ApiSettings:Secret");
 
