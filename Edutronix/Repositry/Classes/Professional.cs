@@ -217,31 +217,65 @@ namespace Edutronix.Repositry.Classes
                 var profList = await (from prof in _db.professional_Masters
                                       join login in _db.user_Logins on prof.LOGIN_ID equals login.LOGIN_ID
                                       where prof.LOGIN_ID == id
-                                      select new ProfessionalProfileDTO
+                                      select new ProfListDTO
                                       {
                                           LOGIN_ID = prof.LOGIN_ID,
-                                          USER_ID = login.USER_ID,
                                           FirstName = prof.FirstName,
                                           MiddleName = prof.MiddleName,
                                           SurName = prof.SurName,
-                                          Gender = prof.Gender,
-                                          Address = prof.Address,
                                           City = prof.City,
                                           State = prof.State,
-                                          Pin = prof.Pin,
-                                          Contact = login.CONTACT,
-                                          AlternateContact = prof.Contact,
-                                          Email = login.EMAIL,
-                                          AlternateEmail = prof.Email,
-                                          DOB = prof.DOB,
                                           Qualification = prof.Qualification,
                                           Profession = prof.Profession,
-                                          RegDate = prof.RegDate,
                                           Designation = prof.Designation,
                                           Organization = prof.Organization,
-                                          Status = prof.Status,
                                           Photo = "/" + prof.Photo,
-                                      }).OrderBy(m => m.USER_ID).ToListAsync();
+                                      }).ToListAsync();
+
+                if (profList == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Professional Not Found";
+                    _data.Result = null;
+                    return _data;
+                }
+
+                _data.IsSuccess = true;
+                _data.Message = "Success.";
+                _data.Result = profList;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+
+        }
+
+        public async Task<DataReturn> profListByProfession(string profession)
+        {
+            try
+            {
+                var profList = await (from prof in _db.professional_Masters
+                                      join login in _db.user_Logins on prof.LOGIN_ID equals login.LOGIN_ID
+                                      where prof.Profession == profession
+                                      select new ProfListDTO
+                                      {
+                                          LOGIN_ID = prof.LOGIN_ID,
+                                          FirstName = prof.FirstName,
+                                          MiddleName = prof.MiddleName,
+                                          SurName = prof.SurName,
+                                          City = prof.City,
+                                          State = prof.State,
+                                          Qualification = prof.Qualification,
+                                          Profession = prof.Profession,
+                                          Designation = prof.Designation,
+                                          Organization = prof.Organization,
+                                          Photo = "/" + prof.Photo,
+                                      }).ToListAsync();
 
                 if (profList == null)
                 {

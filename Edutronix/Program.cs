@@ -19,6 +19,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(option => option.UseSqlServe
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
 builder.Services.AddScoped<IDatalist, Datalist>();
+builder.Services.AddScoped<IAdmin, Admin>();
 
 var key = builder.Configuration.GetValue<string>("ApiSettings:Secret");
 
