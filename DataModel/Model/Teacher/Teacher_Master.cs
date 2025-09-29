@@ -25,6 +25,7 @@ namespace DataModel.Model.Teacher
         public string? IDNo { get; set; }
         public string? Status { get; set; }
         public string? Photo { get; set; }
+        public bool VRMode { get; set; }
 
         public ICollection<Class_Master> Classes { get; set; }
     }

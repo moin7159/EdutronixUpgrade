@@ -1,0 +1,20 @@
+﻿using DataModel.Model.User;
+using DataModel.Request.School;
+using DataModel.Request.Student;
+
+namespace Edutronix.Repositry.Interface.Teacher
+{
+    public interface ITeacherStudent
+    {
+        public Task<DataReturn> studentList(Guid id);
+        public Task<DataReturn> studentListByClass(int classid, Guid LoginId);
+        public Task<DataReturn> studentListByStatus(string status, Guid LoginId);
+        public Task<DataReturn> addStudent(Guid LoginId, AddStudentDTO addStudentDTO);
+        public Task<DataReturn> studentProfile(Guid LoginId, Guid schoolId);
+        public Task<DataReturn> updateStudent(Guid schoolId, StudentUpdateDTO student);
+        public Task<DataReturn> updateClass(Guid schoolId, UpdateClassDTO updateClassDTO);
+        public Task<DataReturn> studentPhotoUpload(Guid schoolId, Guid studentLoginId, IFormFile file);
+        public Task<DataReturn> studentActivationReq(Guid LoginId, StudentActivationReqDTO studentActivationReqDTO);
+
+    }
+}

@@ -1,8 +1,24 @@
 using AspNetCore.Swagger.Themes;
 using DataAccess.MSSQL_Data;
-using Edutronix.Repositry.Classes;
-using Edutronix.Repositry.Interface;
+using Edutronix.Repositry.Classes.Admin;
+using Edutronix.Repositry.Classes.Datalist;
+using Edutronix.Repositry.Classes.Professional;
+using Edutronix.Repositry.Classes.School;
+using Edutronix.Repositry.Classes.Student;
+using Edutronix.Repositry.Classes.Teacher;
+using Edutronix.Repositry.Classes.User;
+using Edutronix.Repositry.Classes.Vr;
+using Edutronix.Repositry.Interface.Admin;
+using Edutronix.Repositry.Interface.Datalist;
+using Edutronix.Repositry.Interface.Professional;
+using Edutronix.Repositry.Interface.School;
+using Edutronix.Repositry.Interface.Student;
+using Edutronix.Repositry.Interface.Teacher;
+using Edutronix.Repositry.Interface.User;
+using Edutronix.Repositry.Interface.Vr;
+using Edutronix.SignalR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -20,6 +36,18 @@ builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
 builder.Services.AddScoped<IDatalist, Datalist>();
 builder.Services.AddScoped<IAdmin, Admin>();
+builder.Services.AddScoped<ISchool, School>();
+builder.Services.AddScoped<ISchoolStudent, SchoolStudent>();
+builder.Services.AddScoped<ISchoolTeacher, SchoolTeacher>();
+builder.Services.AddScoped<IStudent, Student>();
+builder.Services.AddScoped<ITeacher, Teacher>();
+builder.Services.AddScoped<ITeacherStudent, TeacherStudent>();
+builder.Services.AddScoped<IVr, Vr>();
+
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
+
+
 
 var key = builder.Configuration.GetValue<string>("ApiSettings:Secret");
 
@@ -111,6 +139,10 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/Files"
 });
 app.UseStaticFiles();
+
+
+app.MapHub<VRMessage>("/VRConnect");
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

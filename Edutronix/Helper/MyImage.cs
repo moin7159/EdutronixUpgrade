@@ -2,7 +2,7 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 
-namespace AppAPI.Helper
+namespace Edutronix.Helper
 {
 
     public class MyImage

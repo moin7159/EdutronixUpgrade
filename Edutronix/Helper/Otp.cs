@@ -2,7 +2,7 @@
 using System.Net.Mail;
 using System.Security.Cryptography;
 
-namespace AppAPI.Helper
+namespace Edutronix.Helper
 {
     public class Otp
     {

@@ -1,4 +1,5 @@
 ﻿using DataAccess.TableConfiguration;
+using DataModel.Model.Admin;
 using DataModel.Model.Franchise;
 using DataModel.Model.Guest;
 using DataModel.Model.Lists;
@@ -7,6 +8,7 @@ using DataModel.Model.School;
 using DataModel.Model.Student;
 using DataModel.Model.Teacher;
 using DataModel.Model.User;
+using DataModel.Model.VRDevice;
 using DataModel.Request.User;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,7 +38,15 @@ namespace DataAccess.MSSQL_Data
         public DbSet<StatusList> statusLists { get; set; }
         public DbSet<DesignationList> designationLists { get; set; }
         public DbSet<ProfessionList> professionLists { get; set; }
-
+        public DbSet<Device_Master> device_Masters { get; set; }
+        public DbSet<VRContent> VRContents { get; set; }
+        public DbSet<VRSession> VRSessions { get; set; }
+        public DbSet<VRGroup> VRGroups { get; set; }
+        public DbSet<Level_Master> level_Masters { get; set; }
+        public DbSet<Sessions_Master> sessions_Masters { get; set; }
+        public DbSet<StudentActivationRequest> studentActivations { get; set; }
+        public DbSet<TeacherActivationRequest> teacherActivations { get; set; }
+        public DbSet<Admin_Master> admin_Masters { get; set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
@@ -67,6 +77,15 @@ namespace DataAccess.MSSQL_Data
             modelBuilder.ApplyConfiguration(new StatusList_Config());
             modelBuilder.ApplyConfiguration(new DesignationList_Config());
             modelBuilder.ApplyConfiguration(new ProfessionList_Config());
+            modelBuilder.ApplyConfiguration(new Device_MasterConfig());
+            modelBuilder.ApplyConfiguration(new VRContentConfig());
+            modelBuilder.ApplyConfiguration(new VRSessionConfig());
+            modelBuilder.ApplyConfiguration(new VRGroupConfig());
+            modelBuilder.ApplyConfiguration(new Level_MasterConfig());
+            modelBuilder.ApplyConfiguration(new Sessions_MasterConfig());
+            modelBuilder.ApplyConfiguration(new StudentActivationRequest_Config());
+            modelBuilder.ApplyConfiguration(new TeacherActivationRequest_Config());
+            modelBuilder.ApplyConfiguration(new Admin_MasterConfig());
         }
     }
 }
