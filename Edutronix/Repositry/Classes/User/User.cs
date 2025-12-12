@@ -1,12 +1,12 @@
 ﻿using DataAccess.MSSQL_Data;
 using DataModel.DTO;
+using DataModel.DTO.Request.User;
+using DataModel.DTO.Response.User;
 using DataModel.Model.Guest;
 using DataModel.Model.Professional;
 using DataModel.Model.Student;
 using DataModel.Model.Teacher;
 using DataModel.Model.User;
-using DataModel.Request.User;
-using DataModel.Response.User;
 using Edutronix.Helper;
 using Edutronix.Repositry.Interface.User;
 using Microsoft.EntityFrameworkCore;

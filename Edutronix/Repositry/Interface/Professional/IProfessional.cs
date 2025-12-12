@@ -1,5 +1,5 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.Professional;
+﻿using DataModel.DTO.Request.Professional;
+using DataModel.Model.User;
 
 namespace Edutronix.Repositry.Interface.Professional
 {

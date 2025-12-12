@@ -10,5 +10,7 @@
         public string EndTime { get; set; }
         public bool IsActive { get; set; }
         public ICollection<VRSession> VRSessions { get; set; }
+        public ICollection<VRContent> VRContents { get; set; }
+
     }
 }

@@ -14,6 +14,7 @@
         public string? Path { get; set; }
         public string Status { get; set; }
         public ICollection<VRSession> VRSessions { get; set; }
+        public ICollection<VRGroup> VRGroups { get; set; }
 
     }
 }

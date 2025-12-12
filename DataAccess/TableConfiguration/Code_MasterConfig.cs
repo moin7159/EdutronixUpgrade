@@ -1,4 +1,4 @@
-﻿using DataModel.Request.User;
+﻿using DataModel.DTO.Request.User;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

@@ -1,15 +1,16 @@
 ﻿using DataAccess.TableConfiguration;
+using DataModel.DTO.Request.User;
 using DataModel.Model.Admin;
 using DataModel.Model.Franchise;
 using DataModel.Model.Guest;
 using DataModel.Model.Lists;
 using DataModel.Model.Professional;
+using DataModel.Model.RFID;
 using DataModel.Model.School;
 using DataModel.Model.Student;
 using DataModel.Model.Teacher;
 using DataModel.Model.User;
 using DataModel.Model.VRDevice;
-using DataModel.Request.User;
 using Microsoft.EntityFrameworkCore;
 
 namespace DataAccess.MSSQL_Data
@@ -47,6 +48,8 @@ namespace DataAccess.MSSQL_Data
         public DbSet<StudentActivationRequest> studentActivations { get; set; }
         public DbSet<TeacherActivationRequest> teacherActivations { get; set; }
         public DbSet<Admin_Master> admin_Masters { get; set; }
+        public DbSet<RFIDUser> rfids { get; set; }
+        public DbSet<RFIDDevice> rfidDevices { get; set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
@@ -86,6 +89,8 @@ namespace DataAccess.MSSQL_Data
             modelBuilder.ApplyConfiguration(new StudentActivationRequest_Config());
             modelBuilder.ApplyConfiguration(new TeacherActivationRequest_Config());
             modelBuilder.ApplyConfiguration(new Admin_MasterConfig());
+            modelBuilder.ApplyConfiguration(new RFID_Config());
+            modelBuilder.ApplyConfiguration(new RFIDDevice_Config());
         }
     }
 }

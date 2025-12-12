@@ -1,6 +1,6 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.VR;
-using DataModel.Response;
+﻿using DataModel.DTO.Request.VR;
+using DataModel.DTO.Response;
+using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Vr;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;

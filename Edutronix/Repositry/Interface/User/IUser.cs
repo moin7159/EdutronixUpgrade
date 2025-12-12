@@ -1,6 +1,6 @@
 ﻿using DataModel.DTO;
+using DataModel.DTO.Request.User;
 using DataModel.Model.User;
-using DataModel.Request.User;
 
 namespace Edutronix.Repositry.Interface.User
 {

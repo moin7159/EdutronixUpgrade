@@ -1,7 +1,7 @@
 ﻿using DataAccess.MSSQL_Data;
+using DataModel.DTO.Request.Student;
+using DataModel.DTO.Response.Student;
 using DataModel.Model.User;
-using DataModel.Request.Student;
-using DataModel.Responce.Student;
 using Edutronix.Helper;
 using Edutronix.Repositry.Interface.Student;
 using Microsoft.EntityFrameworkCore;

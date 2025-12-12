@@ -1,7 +1,7 @@
 ﻿using DataAccess.MSSQL_Data;
+using DataModel.DTO.Request.VR;
+using DataModel.DTO.Response.VR;
 using DataModel.Model.User;
-using DataModel.Request.VR;
-using DataModel.Response.VR;
 using Edutronix.Repositry.Interface.Vr;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;

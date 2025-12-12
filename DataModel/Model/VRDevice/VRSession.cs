@@ -2,6 +2,11 @@
 {
     public class VRSession
     {
+        public VRSession()
+        {
+            VRGroups = new List<VRGroup>();
+            VRContents = new List<VRContent>();
+        }
         public int SessionId { get; set; }
         public int DeviceId { get; set; }
         public Guid STUDENT_ID { get; set; }

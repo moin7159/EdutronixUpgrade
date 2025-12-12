@@ -1,5 +1,5 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.VR;
+﻿using DataModel.DTO.Request.VR;
+using DataModel.Model.User;
 
 namespace Edutronix.Repositry.Interface.Vr
 {

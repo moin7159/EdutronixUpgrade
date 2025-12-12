@@ -1,6 +1,6 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.Student;
-using DataModel.Response;
+﻿using DataModel.DTO.Request.Student;
+using DataModel.DTO.Response;
+using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Student;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;

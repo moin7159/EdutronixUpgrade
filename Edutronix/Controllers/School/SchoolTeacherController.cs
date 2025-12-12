@@ -1,7 +1,7 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.School;
-using DataModel.Request.Teacher;
-using DataModel.Response;
+﻿using DataModel.DTO.Request.School;
+using DataModel.DTO.Request.Teacher;
+using DataModel.DTO.Response;
+using DataModel.Model.User;
 using Edutronix.Repositry.Interface.School;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;

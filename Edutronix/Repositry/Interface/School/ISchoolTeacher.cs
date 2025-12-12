@@ -1,6 +1,6 @@
-﻿using DataModel.Model.User;
-using DataModel.Request.School;
-using DataModel.Request.Teacher;
+﻿using DataModel.DTO.Request.School;
+using DataModel.DTO.Request.Teacher;
+using DataModel.Model.User;
 
 namespace Edutronix.Repositry.Interface.School
 {

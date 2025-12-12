@@ -37,6 +37,40 @@ namespace DataAccess.Migrations
                     b.ToTable("ClassTeacherRel", (string)null);
                 });
 
+            modelBuilder.Entity("DataModel.DTO.Request.User.Code_Master", b =>
+                {
+                    b.Property<int>("CODE_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CODE_ID"));
+
+                    b.Property<string>("CodeName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExpiryDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("CODE_ID");
+
+                    b.ToTable("code_Masters");
+                });
+
             modelBuilder.Entity("DataModel.Model.Admin.Admin_Master", b =>
                 {
                     b.Property<int>("ADMIN_ID")
@@ -617,6 +651,49 @@ namespace DataAccess.Migrations
                     b.ToTable("professional_Masters");
                 });
 
+            modelBuilder.Entity("DataModel.Model.RFID.RFIDDevice", b =>
+                {
+                    b.Property<int>("DeviceId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DeviceId"));
+
+                    b.Property<string>("Board")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UniqueID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("DeviceId");
+
+                    b.ToTable("rfidDevices");
+                });
+
             modelBuilder.Entity("DataModel.Model.School.Class_Master", b =>
                 {
                     b.Property<int>("CLASS_ID")
@@ -1032,6 +1109,40 @@ namespace DataAccess.Migrations
                     b.ToTable("login_History");
                 });
 
+            modelBuilder.Entity("DataModel.Model.User.RFIDUser", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Access_level")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("AddedBy")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("RF_ID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("USER_ID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("rfids");
+                });
+
             modelBuilder.Entity("DataModel.Model.User.User_Login", b =>
                 {
                     b.Property<string>("USER_ID")
@@ -1265,38 +1376,19 @@ namespace DataAccess.Migrations
                     b.ToTable("VRSessions");
                 });
 
-            modelBuilder.Entity("DataModel.Request.User.Code_Master", b =>
+            modelBuilder.Entity("VRContentVRGroup", b =>
                 {
-                    b.Property<int>("CODE_ID")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("VRContentsVRContentId")
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CODE_ID"));
+                    b.Property<int>("VRGroupsGroupId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("CodeName")
-                        .HasColumnType("nvarchar(max)");
+                    b.HasKey("VRContentsVRContentId", "VRGroupsGroupId");
 
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uniqueidentifier");
+                    b.HasIndex("VRGroupsGroupId");
 
-                    b.Property<string>("CreatedDate")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ExpiryDate")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("LOGIN_ID")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Role")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Status")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("CODE_ID");
-
-                    b.ToTable("code_Masters");
+                    b.ToTable("GroupContentRel", (string)null);
                 });
 
             modelBuilder.Entity("VRContentVRSession", b =>
@@ -1340,6 +1432,21 @@ namespace DataAccess.Migrations
                     b.HasOne("DataModel.Model.Teacher.Teacher_Master", null)
                         .WithMany()
                         .HasForeignKey("TeachersTEACHER_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VRContentVRGroup", b =>
+                {
+                    b.HasOne("DataModel.Model.VRDevice.VRContent", null)
+                        .WithMany()
+                        .HasForeignKey("VRContentsVRContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.VRDevice.VRGroup", null)
+                        .WithMany()
+                        .HasForeignKey("VRGroupsGroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -16,13 +16,14 @@ namespace Edutronix.SignalR
         private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
         string date = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("dd/M/yyyy");
         string time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("hh:mm tt");
-
+        protected SignalrMessage _message;
 
         public VRMessage(ApplicationDbContext db, IConfiguration configuration)
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
             _data = new();
+            _message = new();
         }
 
         [Authorize]
@@ -49,20 +50,36 @@ namespace Edutronix.SignalR
 
                     await _db.SaveChangesAsync();
 
-                    await Clients.Caller.SendAsync("ReceiveMessage", "SERVER", $"Welcome {USER_ID}");
+                    _message.Code = 100;
+                    _message.Action = "DISPLAY";
+                    _message.From = "SERVER";
+                    _message.Message = $"Welcome: {USER_ID}";
+                    _message.Data = "";
+
+                    await Clients.Caller.SendAsync("ReceiveMessage", _message);
 
                     List<string> teacherList = await _db.teacher_Masters.Where(m => m.SCHOOL_ID == vrFromDb.SCHOOL_ID && m.VRMode == true && m.Status == "ACTIVE").Select(m => m.LOGIN_ID.ToString().ToLower()).ToListAsync();
 
-                    await Clients.Users(teacherList).SendAsync("ReceiveMessage", "SERVER", $"VR:- {USER_ID} is Online");
+                    _message.Code = 100;
+                    _message.Action = "DISPLAY";
+                    _message.From = "SERVER";
+                    _message.Message = $"VR:- {USER_ID} is Online";
+                    _message.Data = "";
+                    await Clients.Users(teacherList).SendAsync("ReceiveMessage", _message);
 
                 }
 
-                else
+                else if (role == "TEACHER")
                 {
                     var teacherFromDb = await _db.teacher_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LOGIN_ID);
                     teacherFromDb.VRMode = true;
                     await _db.SaveChangesAsync();
-                    await Clients.Caller.SendAsync("ReceiveMessage", "SERVER", $"Welcome {USER_ID}");
+                    _message.Code = 100;
+                    _message.Action = "DISPLAY";
+                    _message.From = "SERVER";
+                    _message.Message = $"Welcome {USER_ID}";
+                    _message.Data = "";
+                    await Clients.Caller.SendAsync("ReceiveMessage", _message);
                 }
 
             }
@@ -75,11 +92,11 @@ namespace Edutronix.SignalR
         }
 
         [Authorize]
-        public async Task SendMessage(string user, string message)
+        public async Task SendMessage(SignalrMessage message)
         {
 
             var id = Context.ConnectionId.ToString();
-            await Clients.Others.SendAsync("ReceiveMessage", user, message);
+            await Clients.Others.SendAsync("ReceiveMessage", message);
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
@@ -104,12 +121,18 @@ namespace Edutronix.SignalR
 
                     await _db.SaveChangesAsync();
 
+                    _message.Code = 100;
+                    _message.Action = "DISPLAY";
+                    _message.From = "SERVER";
+                    _message.Message = $"VR:- {USER_ID} is Disconnected";
+                    _message.Data = "";
+
                     List<string> teacherList = await _db.teacher_Masters.Where(m => m.SCHOOL_ID == vrFromDb.SCHOOL_ID && m.VRMode == true && m.Status == "ACTIVE").Select(m => m.LOGIN_ID.ToString().ToLower()).ToListAsync();
 
-                    await Clients.Users(teacherList).SendAsync("ReceiveMessage", "SERVER", $"VR:- {USER_ID} is Disconnected");
+                    await Clients.Users(teacherList).SendAsync("ReceiveMessage", _message);
 
                 }
-                else
+                else if (role == "TEACHER")
                 {
                     var teacherFromDb = await _db.teacher_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LOGIN_ID);
                     teacherFromDb.VRMode = false;
@@ -117,7 +140,13 @@ namespace Edutronix.SignalR
 
                     List<string> vrList = await _db.device_Masters.Where(m => m.SCHOOL_ID == teacherFromDb.SCHOOL_ID && m.IsOnline == true && m.Status == "ACTIVE").Select(m => m.UniqueId.ToString().ToLower()).ToListAsync();
 
-                    await Clients.Users(vrList).SendAsync("ReceiveMessage", "SERVER", $"Teacher:- {USER_ID} is Disconnected");
+                    _message.Code = 100;
+                    _message.Action = "DISPLAY";
+                    _message.From = "SERVER";
+                    _message.Message = $"Teacher:- {USER_ID} is Disconnected";
+                    _message.Data = "";
+
+                    await Clients.Users(vrList).SendAsync("ReceiveMessage", _message);
 
                 }
                 Console.WriteLine(Context.ConnectionId + " - disconnected");

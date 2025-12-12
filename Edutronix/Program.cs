@@ -1,5 +1,6 @@
-using AspNetCore.Swagger.Themes;
+﻿using AspNetCore.Swagger.Themes;
 using DataAccess.MSSQL_Data;
+using Edutronix.MQTT;
 using Edutronix.Repositry.Classes.Admin;
 using Edutronix.Repositry.Classes.Datalist;
 using Edutronix.Repositry.Classes.Professional;
@@ -24,14 +25,41 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MQTTnet.AspNetCore;
 using System.Text;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+#region Kestrel: API + MQTT
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    // HTTP API
+    options.ListenAnyIP(5019);
+
+    // HTTPS API (dev cert)
+    options.ListenAnyIP(7108, listenOptions =>
+    {
+        listenOptions.UseHttps();
+    });
+
+    // MQTT TCP (native MQTT on 1883)
+    options.ListenAnyIP(1883, listenOptions =>
+    {
+        listenOptions.UseMqtt(); // MQTT pipeline on 1883
+    });
+});
+
+#endregion
+
+#region Services
+
 builder.Services.AddCors();
-builder.Services.AddDbContext<ApplicationDbContext>(option => option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddDbContext<ApplicationDbContext>(option =>
+    option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
 builder.Services.AddScoped<IDatalist, Datalist>();
@@ -42,20 +70,23 @@ builder.Services.AddScoped<ISchoolTeacher, SchoolTeacher>();
 builder.Services.AddScoped<IStudent, Student>();
 builder.Services.AddScoped<ITeacher, Teacher>();
 builder.Services.AddScoped<ITeacherStudent, TeacherStudent>();
+builder.Services.AddScoped<ITeacherVR, TeacherVR>();
 builder.Services.AddScoped<IVr, Vr>();
+builder.Services.AddScoped<IRFIDUser, RFIDUser>();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
-
+builder.Services.AddSingleton<MqttAuth>();
 
 
 var key = builder.Configuration.GetValue<string>("ApiSettings:Secret");
 
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
     .AddJwtBearer(x =>
     {
         x.RequireHttpsMetadata = false;
@@ -69,9 +100,10 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
-builder.Services.AddControllers().AddJsonOptions(x =>
-                x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(x =>
+        x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -79,32 +111,34 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "JWT Authorization header using Bearer scheme. \r\n\r\n" +
-        "Enter 'Bearer' [space] and then your token in the text input below. \r\n\r\n" +
-        "Example: \"Bearer 123456abcdef\"",
+        Description = "JWT Authorization header using Bearer scheme.\r\n\r\n" +
+                      "Enter 'Bearer' [space] and then your token in the text input below.\r\n\r\n" +
+                      "Example: \"Bearer 123456abcdef\"",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Scheme = "Bearer"
     });
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement()
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
             new OpenApiSecurityScheme
             {
-                Reference=new OpenApiReference
+                Reference = new OpenApiReference
                 {
-                    Type=ReferenceType.SecurityScheme,
-                    Id="Bearer"
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
                 },
-                Scheme="oauth2",
-                Name="Bearer",
-                In=ParameterLocation.Header,
+                Scheme = "oauth2",
+                Name = "Bearer",
+                In = ParameterLocation.Header
             },
             new List<string>()
         }
     });
 });
 
+// Custom content type for .glb
 builder.Services.Configure<StaticFileOptions>(options =>
 {
     var provider = new FileExtensionContentTypeProvider();
@@ -112,41 +146,78 @@ builder.Services.Configure<StaticFileOptions>(options =>
     options.ContentTypeProvider = provider;
 });
 
+// MQTT server *without* its own TCP endpoint – Kestrel handles 1883
+builder.Services.AddMqttServer(options =>
+{
+    options.WithoutDefaultEndpoint(); // IMPORTANT: Kestrel is the TCP listener (1883)
+    // No validator here, we do auth in events (MqttAuth.Configure)
+});
+
+builder.Services.AddConnections();
+
+// Service to publish commands to ESP32 from controllers
+builder.Services.AddSingleton<IEsp32CommandService, Esp32CommandService>();
+
+#endregion
+
 var app = builder.Build();
 
-app.UseCors(builder => builder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+#region Middleware
+
+app.UseCors(policy => policy
+    .AllowAnyOrigin()
+    .AllowAnyMethod()
+    .AllowAnyHeader());
 
 app.UseSwagger();
-//app.UseSwaggerUI();
 app.UseSwaggerUI(Style.Dark, o =>
 {
     o.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
-}
-);
+});
+
+// Static files
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Uploads")),
+    RequestPath = "/Uploads"
+});
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Files")),
+    RequestPath = "/Files"
+});
+
+app.UseStaticFiles();
+
+app.UseWebSockets();
 
 app.UseRouting();
 
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(
-            Path.Combine(Directory.GetCurrentDirectory(), "Uploads")),
-    RequestPath = "/Uploads"
-});
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(
-            Path.Combine(Directory.GetCurrentDirectory(), "Files")),
-    RequestPath = "/Files"
-});
-app.UseStaticFiles();
-
-
-app.MapHub<VRMessage>("/VRConnect");
-
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+// API + SignalR + MQTT over WebSocket
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+    endpoints.MapHub<VRMessage>("/VRConnect");
+    endpoints.MapHub<RFIDMessage>("/RFIDConnect");
+
+    // MQTT over WebSocket: ws://host:5019/mqtt
+    endpoints.MapMqtt("/mqtt");
+});
+
+// MQTT events + auth moved to separate helper class
+var mqttAuth = app.Services.GetRequiredService<MqttAuth>();
+
+app.UseMqttServer(server =>
+{
+    mqttAuth.Configure(server);
+});
+
+#endregion
 
 app.Run();
