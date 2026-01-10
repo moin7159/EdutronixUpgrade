@@ -10,6 +10,8 @@ namespace DataAccess.TableConfiguration
         {
             builder.HasKey(m => m.LEVEL_ID);
             builder.Property(X => X.LEVEL_ID).ValueGeneratedOnAdd();
+
+            builder.HasMany(x => x.Subjects).WithMany(y => y.Levels).UsingEntity(z => z.ToTable("LevelSubjRel"));
         }
     }
 }

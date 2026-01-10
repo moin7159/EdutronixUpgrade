@@ -12,5 +12,6 @@ namespace Edutronix.Repositry.Interface.User
         public Task<DataReturn> assignRFID(AssignRFIDReqDTO assignRFIDReqDTO);
 
 
+
     }
 }

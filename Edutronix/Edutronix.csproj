@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="AspNetCore.SwaggerUI.Themes" Version="2.0.0" />
+    <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.7" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="1.2.0" />
@@ -31,7 +32,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Images\" />
+    <Folder Include="Android\" />
+    <Folder Include="Images\Video\" />
+    <Folder Include="Videos\" />
     <Folder Include="Repositry\Classes\RFID\" />
     <Folder Include="Repositry\Interface\RFID\" />
     <Folder Include="Uploads\" />

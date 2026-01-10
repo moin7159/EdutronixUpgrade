@@ -22,6 +22,21 @@ namespace DataAccess.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Class_MasterSubject_Master", b =>
+                {
+                    b.Property<int>("ClassesCLASS_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectsSubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClassesCLASS_ID", "SubjectsSubjectId");
+
+                    b.HasIndex("SubjectsSubjectId");
+
+                    b.ToTable("ClassSubjectRel", (string)null);
+                });
+
             modelBuilder.Entity("Class_MasterTeacher_Master", b =>
                 {
                     b.Property<int>("ClassesCLASS_ID")
@@ -35,6 +50,21 @@ namespace DataAccess.Migrations
                     b.HasIndex("TeachersTEACHER_ID");
 
                     b.ToTable("ClassTeacherRel", (string)null);
+                });
+
+            modelBuilder.Entity("Class_MasterVideo_Master", b =>
+                {
+                    b.Property<int>("ClassesCLASS_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VideosVideoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClassesCLASS_ID", "VideosVideoId");
+
+                    b.HasIndex("VideosVideoId");
+
+                    b.ToTable("ClassVideoRel", (string)null);
                 });
 
             modelBuilder.Entity("DataModel.DTO.Request.User.Code_Master", b =>
@@ -96,6 +126,76 @@ namespace DataAccess.Migrations
                     b.HasKey("ADMIN_ID");
 
                     b.ToTable("admin_Masters");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Admin.Employee", b =>
+                {
+                    b.Property<int>("EMPLOYEE_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EMPLOYEE_ID"));
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("City")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Contact")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DOB")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Designation")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FirstName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Gender")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IDNo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JoiningDate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("MiddleName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Photo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Pin")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Qualification")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Salary")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("State")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SurName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EMPLOYEE_ID");
+
+                    b.ToTable("employees");
                 });
 
             modelBuilder.Entity("DataModel.Model.Admin.StudentActivationRequest", b =>
@@ -651,6 +751,63 @@ namespace DataAccess.Migrations
                     b.ToTable("professional_Masters");
                 });
 
+            modelBuilder.Entity("DataModel.Model.RFID.AttendanceSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("InTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("OutTime")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("attendanceSessions");
+                });
+
+            modelBuilder.Entity("DataModel.Model.RFID.DailyAttendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("AttendanceDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("FirstInTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("LastOutTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TotalMinutes")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("dailyAttendances");
+                });
+
             modelBuilder.Entity("DataModel.Model.RFID.RFIDDevice", b =>
                 {
                     b.Property<int>("DeviceId")
@@ -694,6 +851,31 @@ namespace DataAccess.Migrations
                     b.ToTable("rfidDevices");
                 });
 
+            modelBuilder.Entity("DataModel.Model.RFID.RFIDLogs", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DeviceId")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("LOGIN_ID")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ScanTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserRFID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("rFIDLogs");
+                });
+
             modelBuilder.Entity("DataModel.Model.School.Class_Master", b =>
                 {
                     b.Property<int>("CLASS_ID")
@@ -717,6 +899,8 @@ namespace DataAccess.Migrations
                         .HasDefaultValue(0);
 
                     b.HasKey("CLASS_ID");
+
+                    b.HasIndex("LEVEL_ID");
 
                     b.ToTable("class_Masters");
                 });
@@ -814,6 +998,59 @@ namespace DataAccess.Migrations
                     b.HasKey("SCHOOL_ID");
 
                     b.ToTable("school_Masters");
+                });
+
+            modelBuilder.Entity("DataModel.Model.School.Subject_Master", b =>
+                {
+                    b.Property<int>("SubjectId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SubjectId"));
+
+                    b.Property<string>("GroupName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubjectName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("SubjectId");
+
+                    b.ToTable("subject_Masters");
+                });
+
+            modelBuilder.Entity("DataModel.Model.School.Video_Master", b =>
+                {
+                    b.Property<int>("VideoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VideoId"));
+
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("VideoId");
+
+                    b.ToTable("video_Masters");
                 });
 
             modelBuilder.Entity("DataModel.Model.Student.Sessions_Master", b =>
@@ -1376,6 +1613,36 @@ namespace DataAccess.Migrations
                     b.ToTable("VRSessions");
                 });
 
+            modelBuilder.Entity("Level_MasterSubject_Master", b =>
+                {
+                    b.Property<int>("LevelsLEVEL_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectsSubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("LevelsLEVEL_ID", "SubjectsSubjectId");
+
+                    b.HasIndex("SubjectsSubjectId");
+
+                    b.ToTable("LevelSubjRel", (string)null);
+                });
+
+            modelBuilder.Entity("Subject_MasterVideo_Master", b =>
+                {
+                    b.Property<int>("SubjectsSubjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VideosVideoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SubjectsSubjectId", "VideosVideoId");
+
+                    b.HasIndex("VideosVideoId");
+
+                    b.ToTable("SubjectVideoRel", (string)null);
+                });
+
             modelBuilder.Entity("VRContentVRGroup", b =>
                 {
                     b.Property<int>("VRContentsVRContentId")
@@ -1421,6 +1688,21 @@ namespace DataAccess.Migrations
                     b.ToTable("SessionGroupRel", (string)null);
                 });
 
+            modelBuilder.Entity("Class_MasterSubject_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Class_Master", null)
+                        .WithMany()
+                        .HasForeignKey("ClassesCLASS_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsSubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Class_MasterTeacher_Master", b =>
                 {
                     b.HasOne("DataModel.Model.School.Class_Master", null)
@@ -1432,6 +1714,62 @@ namespace DataAccess.Migrations
                     b.HasOne("DataModel.Model.Teacher.Teacher_Master", null)
                         .WithMany()
                         .HasForeignKey("TeachersTEACHER_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Class_MasterVideo_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Class_Master", null)
+                        .WithMany()
+                        .HasForeignKey("ClassesCLASS_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.School.Video_Master", null)
+                        .WithMany()
+                        .HasForeignKey("VideosVideoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DataModel.Model.School.Class_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Level_Master", "Level")
+                        .WithMany("Classes")
+                        .HasForeignKey("LEVEL_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Level");
+                });
+
+            modelBuilder.Entity("Level_MasterSubject_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Level_Master", null)
+                        .WithMany()
+                        .HasForeignKey("LevelsLEVEL_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsSubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Subject_MasterVideo_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsSubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.School.Video_Master", null)
+                        .WithMany()
+                        .HasForeignKey("VideosVideoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -1479,6 +1817,11 @@ namespace DataAccess.Migrations
                         .HasForeignKey("VRSessionsSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("DataModel.Model.School.Level_Master", b =>
+                {
+                    b.Navigation("Classes");
                 });
 #pragma warning restore 612, 618
         }

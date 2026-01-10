@@ -1,10 +1,13 @@
 ﻿using MQTTnet;
 using MQTTnet.Protocol;
 using MQTTnet.Server;
-using System.Text;
 
 namespace Edutronix.MQTT
 {
+    public class MqttServerHolder
+    {
+        public MqttServer? Server { get; set; }
+    }
     public interface IEsp32CommandService
     {
         Task SendCommandAsync(string topic, string payload, bool retain = false);
@@ -12,24 +15,32 @@ namespace Edutronix.MQTT
 
     public class Esp32CommandService : IEsp32CommandService
     {
-        private readonly MqttServer _mqttServer;
+        private readonly MqttServerHolder _holder;
 
-        public Esp32CommandService(MqttServer mqttServer)
+        public Esp32CommandService(MqttServerHolder holder)
         {
-            _mqttServer = mqttServer;
+            _holder = holder;
         }
 
         public async Task SendCommandAsync(string topic, string payload, bool retain = false)
         {
+            var server = _holder.Server;
+
+            if (server == null)
+                throw new InvalidOperationException("MQTT server not started");
+
             var message = new MqttApplicationMessageBuilder()
                 .WithTopic(topic)
-                .WithPayload(Encoding.UTF8.GetBytes(payload))
+                .WithPayload(payload)
                 .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
                 .WithRetainFlag(retain)
                 .Build();
 
-            await _mqttServer.InjectApplicationMessage(
-                new InjectedMqttApplicationMessage(message));
+            await server.InjectApplicationMessage(
+                new InjectedMqttApplicationMessage(message)
+                {
+                    SenderClientId = "SERVER"
+                });
         }
     }
 }

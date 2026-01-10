@@ -17,14 +17,14 @@ namespace Edutronix.Controllers.RFID
     [ApiController]
     public class RFIDController : ControllerBase
     {
-        private readonly IEsp32CommandService _commandService;
+        private readonly IMqttClientPublisher _mqtt;
         private readonly IRFIDUser _rfid;
         protected APIResponse _response;
         protected DataReturn _data;
 
-        public RFIDController(IRFIDUser rfid, IEsp32CommandService commandService)
+        public RFIDController(IRFIDUser rfid, IMqttClientPublisher mqtt)
         {
-            _commandService = commandService;
+            _mqtt = mqtt;
             _rfid = rfid;
             this._response = new();
             this._data = new();
@@ -85,8 +85,8 @@ namespace Edutronix.Controllers.RFID
             if (loginResponse == null)
             {
                 _response.IsSuccess = false;
-                _response.Result = "Username or Password Incorrect";
-                _response.Messages = "Username or Password Incorrect";
+                _response.Result = loginResponse.Result;
+                _response.Messages = loginResponse.Message;
                 _response.statusCode = HttpStatusCode.BadRequest;
                 return BadRequest(_response);
 
@@ -111,7 +111,9 @@ namespace Edutronix.Controllers.RFID
 
             string jsonPayload = JsonConvert.SerializeObject(payload);
 
-            await _commandService.SendCommandAsync(topic, jsonPayload, false);
+            await _mqtt.PublishAsync(topic, jsonPayload, false);
+
+            //await _commandService.SendCommandAsync(topic, jsonPayload, false);
 
 
             _response.IsSuccess = true;
@@ -121,7 +123,7 @@ namespace Edutronix.Controllers.RFID
                 topic,
                 jsonPayload,
             };
-            _response.Messages = "Scan Requested, Tap RFID on Scanner";
+            _response.Messages = "Scan Requested || Tap RFID on Scanner";
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
 
@@ -142,11 +144,25 @@ namespace Edutronix.Controllers.RFID
 
             }
 
+            var topic = "rfid/control/" + assignRFIDReqDTO.ClientId;
+
+            Payload payload = new Payload();
+
+            payload.action = "ack";
+            payload.USER_ID = loginResponse.Message;
+
+            string jsonPayload = JsonConvert.SerializeObject(payload);
+
+            //await _commandService.SendCommandAsync(topic, jsonPayload, false);
+            await _mqtt.PublishAsync(topic, jsonPayload, false);
+
             _response.IsSuccess = true;
             _response.Result = loginResponse.Result;
             _response.Messages = loginResponse.Message;
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
+
+
     }
 }

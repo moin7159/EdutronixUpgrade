@@ -1,6 +1,7 @@
 ﻿using DataAccess.TableConfiguration;
 using DataModel.DTO.Request.User;
 using DataModel.Model.Admin;
+using DataModel.Model.Content;
 using DataModel.Model.Franchise;
 using DataModel.Model.Guest;
 using DataModel.Model.Lists;
@@ -50,6 +51,14 @@ namespace DataAccess.MSSQL_Data
         public DbSet<Admin_Master> admin_Masters { get; set; }
         public DbSet<RFIDUser> rfids { get; set; }
         public DbSet<RFIDDevice> rfidDevices { get; set; }
+        public DbSet<RFIDLogs> rFIDLogs { get; set; }
+        public DbSet<AttendanceSession> attendanceSessions { get; set; }
+        public DbSet<DailyAttendance> dailyAttendances { get; set; }
+        public DbSet<Employee> employees { get; set; }
+        public DbSet<Video_Master> video_Masters { get; set; }
+        public DbSet<Subject_Master> subject_Masters { get; set; }
+
+
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
@@ -91,6 +100,12 @@ namespace DataAccess.MSSQL_Data
             modelBuilder.ApplyConfiguration(new Admin_MasterConfig());
             modelBuilder.ApplyConfiguration(new RFID_Config());
             modelBuilder.ApplyConfiguration(new RFIDDevice_Config());
+            modelBuilder.ApplyConfiguration(new RFIDLogs_Config());
+            modelBuilder.ApplyConfiguration(new AttendanceSession_Config());
+            modelBuilder.ApplyConfiguration(new DailyAttendance_Config());
+            modelBuilder.ApplyConfiguration(new Employee_Config());
+            modelBuilder.ApplyConfiguration(new Video_MasterConfig());
+            modelBuilder.ApplyConfiguration(new Subject_MasterConfig());
         }
     }
 }

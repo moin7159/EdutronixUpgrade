@@ -82,6 +82,9 @@ namespace Edutronix.MQTT
             // Log and optionally react to publishes
             server.InterceptingPublishAsync += async context =>
             {
+                if (context.ClientId == "SERVER")
+                    return;
+
                 var topic = context.ApplicationMessage.Topic;
                 var payloadSequence = context.ApplicationMessage.Payload;
                 var payload = payloadSequence.IsEmpty

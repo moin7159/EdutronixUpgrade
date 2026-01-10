@@ -9,11 +9,11 @@ namespace Edutronix.Controllers
     [Authorize]
     public class Esp32Controller : ControllerBase
     {
-        private readonly IEsp32CommandService _commandService;
+        private readonly IMqttClientPublisher _mqtt;
 
-        public Esp32Controller(IEsp32CommandService commandService)
+        public Esp32Controller(IMqttClientPublisher mqtt)
         {
-            _commandService = commandService;
+            _mqtt = mqtt;
         }
 
         public class Esp32CommandRequest
@@ -35,7 +35,8 @@ namespace Edutronix.Controllers
                 ? "esp32/command"
                 : request.Topic;
 
-            await _commandService.SendCommandAsync(topic, request.Payload, request.Retain);
+            await _mqtt.PublishAsync(topic, request.Payload, request.Retain);
+
 
             return Ok(new
             {

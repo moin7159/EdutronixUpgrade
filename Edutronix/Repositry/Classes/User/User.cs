@@ -2,6 +2,7 @@
 using DataModel.DTO;
 using DataModel.DTO.Request.User;
 using DataModel.DTO.Response.User;
+using DataModel.Model.Admin;
 using DataModel.Model.Guest;
 using DataModel.Model.Professional;
 using DataModel.Model.Student;
@@ -131,6 +132,16 @@ namespace Edutronix.Repositry.Classes.User
 
                     await _db.user_Logins.AddAsync(login);
                     await _db.professional_Masters.AddAsync(prof);
+                    _db.SaveChanges();
+                }
+                if (getcode.Role == "EMPLOYEE")
+                {
+                    Employee emp = new Employee();
+                    emp.LOGIN_ID = login.LOGIN_ID;
+                    emp.Status = "NOTACTIVE";
+
+                    await _db.user_Logins.AddAsync(login);
+                    await _db.employees.AddAsync(emp);
                     _db.SaveChanges();
                 }
 
@@ -264,6 +275,12 @@ namespace Edutronix.Repositry.Classes.User
             {
                 int _user_count = LoginCount(role) + 10;
                 _userID = code + "_S_" + _user_count.ToString();
+
+            }
+            if (role == "EMPLOYEE")
+            {
+                int _user_count = LoginCount(role) + 10;
+                _userID = "ET" + "_E_" + _user_count.ToString();
 
             }
 

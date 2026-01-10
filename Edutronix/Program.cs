@@ -2,6 +2,7 @@
 using DataAccess.MSSQL_Data;
 using Edutronix.MQTT;
 using Edutronix.Repositry.Classes.Admin;
+using Edutronix.Repositry.Classes.Content;
 using Edutronix.Repositry.Classes.Datalist;
 using Edutronix.Repositry.Classes.Professional;
 using Edutronix.Repositry.Classes.School;
@@ -10,6 +11,7 @@ using Edutronix.Repositry.Classes.Teacher;
 using Edutronix.Repositry.Classes.User;
 using Edutronix.Repositry.Classes.Vr;
 using Edutronix.Repositry.Interface.Admin;
+using Edutronix.Repositry.Interface.Content;
 using Edutronix.Repositry.Interface.Datalist;
 using Edutronix.Repositry.Interface.Professional;
 using Edutronix.Repositry.Interface.School;
@@ -35,16 +37,16 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    // HTTP API
+
     options.ListenAnyIP(5019);
 
-    // HTTPS API (dev cert)
+
     options.ListenAnyIP(7108, listenOptions =>
     {
         listenOptions.UseHttps();
     });
 
-    // MQTT TCP (native MQTT on 1883)
+
     options.ListenAnyIP(1883, listenOptions =>
     {
         listenOptions.UseMqtt(); // MQTT pipeline on 1883
@@ -73,6 +75,7 @@ builder.Services.AddScoped<ITeacherStudent, TeacherStudent>();
 builder.Services.AddScoped<ITeacherVR, TeacherVR>();
 builder.Services.AddScoped<IVr, Vr>();
 builder.Services.AddScoped<IRFIDUser, RFIDUser>();
+builder.Services.AddScoped<IVideo, Video>();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
@@ -155,8 +158,8 @@ builder.Services.AddMqttServer(options =>
 
 builder.Services.AddConnections();
 
-// Service to publish commands to ESP32 from controllers
-builder.Services.AddSingleton<IEsp32CommandService, Esp32CommandService>();
+builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
+
 
 #endregion
 
@@ -189,6 +192,24 @@ app.UseStaticFiles(new StaticFileOptions
         Path.Combine(Directory.GetCurrentDirectory(), "Files")),
     RequestPath = "/Files"
 });
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Android")),
+    RequestPath = "/Android"
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Videos")),
+    RequestPath = "/Videos"
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Images")),
+    RequestPath = "/Images"
+});
 
 app.UseStaticFiles();
 
@@ -212,9 +233,11 @@ app.UseEndpoints(endpoints =>
 
 // MQTT events + auth moved to separate helper class
 var mqttAuth = app.Services.GetRequiredService<MqttAuth>();
+//var holder = app.Services.GetRequiredService<MqttServerHolder>();
 
 app.UseMqttServer(server =>
 {
+    //holder.Server = server;
     mqttAuth.Configure(server);
 });
 

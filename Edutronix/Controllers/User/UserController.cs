@@ -550,8 +550,6 @@ namespace Edutronix.Controllers.User
         [HttpGet("/download/{fileName}")]
         public IActionResult DownloadGLB(string fileName)
         {
-            //if (string.IsNullOrEmpty(fileName) || !fileName.EndsWith(".glb"))
-            //    return BadRequest("Invalid file name.");
 
             var filePath = Path.Combine(Directory.GetCurrentDirectory(), "Files", fileName);
 
@@ -559,9 +557,19 @@ namespace Edutronix.Controllers.User
                 return NotFound();
 
             var contentType = "application/octet-stream";
-            //var contentType = "model/gltf-binary"; // or application/octet-stream if unsure
+            return PhysicalFile(filePath, contentType, fileName);
+        }
 
-            // Forces Content-Disposition: attachment
+        [HttpGet("/Android/{fileName}")]
+        public IActionResult Android(string fileName)
+        {
+
+            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "Android", fileName);
+
+            if (!System.IO.File.Exists(filePath))
+                return NotFound();
+
+            var contentType = "application/octet-stream";
             return PhysicalFile(filePath, contentType, fileName);
         }
 
