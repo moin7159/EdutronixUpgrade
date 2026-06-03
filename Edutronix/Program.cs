@@ -51,6 +51,9 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.UseMqtt(); // MQTT pipeline on 1883
     });
+
+    options.Limits.MaxRequestBodySize = null;
+
 });
 
 #endregion
@@ -76,6 +79,9 @@ builder.Services.AddScoped<ITeacherVR, TeacherVR>();
 builder.Services.AddScoped<IVr, Vr>();
 builder.Services.AddScoped<IRFIDUser, RFIDUser>();
 builder.Services.AddScoped<IVideo, Video>();
+builder.Services.AddScoped<ISubject, Subject>();
+builder.Services.AddScoped<IVRContent, VRContentCls>();
+builder.Services.AddScoped<IVRAdmin, VRAdmin>();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
@@ -209,6 +215,12 @@ app.UseStaticFiles(new StaticFileOptions
     FileProvider = new PhysicalFileProvider(
         Path.Combine(Directory.GetCurrentDirectory(), "Images")),
     RequestPath = "/Images"
+});
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(
+        Path.Combine(Directory.GetCurrentDirectory(), "Subject")),
+    RequestPath = "/Subject"
 });
 
 app.UseStaticFiles();

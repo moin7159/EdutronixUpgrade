@@ -57,6 +57,7 @@ namespace DataAccess.MSSQL_Data
         public DbSet<Employee> employees { get; set; }
         public DbSet<Video_Master> video_Masters { get; set; }
         public DbSet<Subject_Master> subject_Masters { get; set; }
+        public DbSet<ContentTypeList> contentTypeLists { get; set; }
 
 
 
@@ -106,6 +107,7 @@ namespace DataAccess.MSSQL_Data
             modelBuilder.ApplyConfiguration(new Employee_Config());
             modelBuilder.ApplyConfiguration(new Video_MasterConfig());
             modelBuilder.ApplyConfiguration(new Subject_MasterConfig());
+            modelBuilder.ApplyConfiguration(new ContentTypeList_Config());
         }
     }
 }

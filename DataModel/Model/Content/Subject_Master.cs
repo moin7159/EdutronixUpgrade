@@ -1,4 +1,5 @@
 ﻿using DataModel.Model.School;
+using DataModel.Model.VRDevice;
 
 namespace DataModel.Model.Content
 {
@@ -12,6 +13,7 @@ namespace DataModel.Model.Content
         public ICollection<Class_Master> Classes { get; set; } = new List<Class_Master>();
         public ICollection<Level_Master> Levels { get; set; } = new List<Level_Master>();
         public ICollection<Video_Master> Videos { get; set; } = new List<Video_Master>();
+        public ICollection<VRContent> VRContents { get; set; } = new List<VRContent>();
 
     }
 }

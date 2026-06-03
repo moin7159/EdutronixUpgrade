@@ -10,6 +10,8 @@ namespace DataAccess.TableConfiguration
         {
             builder.HasKey(m => m.VRContentId);
             builder.Property(X => X.VRContentId).ValueGeneratedOnAdd();
+            builder.HasMany(x => x.Classes).WithMany(y => y.VRContents).UsingEntity(z => z.ToTable("VRContClsRel"));
+            builder.HasMany(x => x.Subjects).WithMany(y => y.VRContents).UsingEntity(z => z.ToTable("VRContSubRel"));
         }
     }
 }

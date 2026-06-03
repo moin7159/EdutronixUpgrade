@@ -2,6 +2,7 @@
 using DataModel.DTO.Response;
 using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Content;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -22,6 +23,7 @@ namespace Edutronix.Controllers.Content
             this._data = new();
         }
 
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AllVideos()
         {
@@ -42,6 +44,7 @@ namespace Edutronix.Controllers.Content
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> VideoByCls([FromBody] int id)
         {
@@ -62,6 +65,7 @@ namespace Edutronix.Controllers.Content
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
+        [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> VideoByStudent([FromBody] Guid id)
         {
@@ -82,6 +86,7 @@ namespace Edutronix.Controllers.Content
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
+        [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AddVideo(VideoMasterDTO dto)
         {
@@ -133,9 +138,9 @@ namespace Edutronix.Controllers.Content
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
-
+        [Authorize(Roles = "ADMIN")]
         [HttpPost]
-        public async Task<ActionResult<APIResponse>> updtVideo(int id, VideoMasterDTO dto)
+        public async Task<ActionResult<APIResponse>> UpdtVideo(int id, VideoMasterDTO dto)
         {
             if (dto.Image != null)
             {
@@ -166,6 +171,27 @@ namespace Edutronix.Controllers.Content
             }
 
             var response = await _video.updtVideo(id, dto);
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
+        [Authorize(Roles = "ADMIN")]
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> DeleteVideo(int id)
+        {
+            var response = await _video.deleteVideo(id);
 
             if (!response.IsSuccess)
             {

@@ -245,6 +245,28 @@ namespace Edutronix.Controllers.Datalist
             return Ok(_response);
         }
 
+        [Authorize]
+        [HttpGet]
+        public async Task<ActionResult<APIResponse>> ContentTypeList()
+        {
+            var response = await _datalist.contentTypeList();
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
+
         [Authorize(Roles = "ADMIN, SCHOOL, FRANCHISE, TEACHER")]
         [HttpGet]
         public async Task<ActionResult<APIResponse>> StatusList()

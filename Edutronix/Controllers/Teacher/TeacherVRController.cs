@@ -70,7 +70,7 @@ namespace Edutronix.Controllers.Teacher
         }
 
         [HttpPost]
-        public async Task<ActionResult<APIResponse>> CreateGroup([FromBody] Guid id)
+        public async Task<ActionResult<APIResponse>> CreateGroup([FromBody] VRCreateGrpReqDTO dto)
         {
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
@@ -78,7 +78,7 @@ namespace Edutronix.Controllers.Teacher
             var tokenS = jsonToken as JwtSecurityToken;
             Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
 
-            if (LoginId != id)
+            if (LoginId != dto.TEACHER_ID)
             {
                 _response.IsSuccess = false;
                 _response.Result = null;
@@ -87,7 +87,7 @@ namespace Edutronix.Controllers.Teacher
                 return BadRequest(_response);
             }
 
-            if (!await _teacherVR.vrMode(id))
+            if (!await _teacherVR.vrMode(dto.TEACHER_ID))
             {
                 _response.IsSuccess = false;
                 _response.Result = null;
@@ -95,7 +95,7 @@ namespace Edutronix.Controllers.Teacher
                 _response.statusCode = HttpStatusCode.BadRequest;
                 return BadRequest(_response);
             }
-            var response = await _teacherVR.createGroup(id);
+            var response = await _teacherVR.createGroup(dto);
 
             if (!response.IsSuccess)
             {
@@ -164,6 +164,64 @@ namespace Edutronix.Controllers.Teacher
                 return BadRequest(_response);
             }
             var response = await _teacherVR.vrAssign(vrAssignReqDTO);
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> ContentAssign([FromBody] ContAssignReqDTO contAssignReqDTO)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            if (LoginId != contAssignReqDTO.TEACHER_ID)
+            {
+                _response.IsSuccess = false;
+                _response.Result = null;
+                _response.Messages = "Invalid Token / Login ID";
+                _response.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(_response);
+            }
+            var response = await _teacherVR.contAssign(contAssignReqDTO);
+
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> StartSession([FromBody] int groupId)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            var response = await _teacherVR.startSession(groupId, LoginId);
 
             if (!response.IsSuccess)
             {

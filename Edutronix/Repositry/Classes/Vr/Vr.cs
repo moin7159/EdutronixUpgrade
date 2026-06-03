@@ -30,8 +30,16 @@ namespace Edutronix.Repositry.Classes.Vr
 
             try
             {
-                var check = await _db.device_Masters.FirstOrDefaultAsync(m => m.SerialNumber.ToLower() == vRLoginReqDTO.SerialNumber.ToLower() && m.Password == vRLoginReqDTO.Password);
+                Guid uniqueId = Guid.Parse(vRLoginReqDTO.UniqueId);
+                var check = await _db.device_Masters.FirstOrDefaultAsync(m => m.UniqueId == uniqueId && m.Password == vRLoginReqDTO.Password);
 
+                if (check.Status == "NEW")
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "New VR, Update UniqueId";
+                    _data.Result = null;
+                    return _data;
+                }
                 if (check == null)
                 {
                     _data.IsSuccess = false;
@@ -103,5 +111,67 @@ namespace Edutronix.Repositry.Classes.Vr
 
 
         }
+
+        public async Task<DataReturn> addUID(VRAddUIDReqDTO vRAddUIDReqDTO)
+        {
+            try
+            {
+                Guid uniqueId = Guid.Parse(vRAddUIDReqDTO.UniqueId);
+
+                var check = await _db.device_Masters.FirstOrDefaultAsync(m => m.UniqueId == uniqueId);
+                if (check != null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "UID Allready Updated to device: " + check.SerialNumber;
+                    _data.Result = null;
+                    return _data;
+                }
+                var vrFromDb = await _db.device_Masters.FirstOrDefaultAsync(m => m.SerialNumber == vRAddUIDReqDTO.SerialNumber);
+                if (vrFromDb == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "VR Device Not Found";
+                    _data.Result = null;
+                    return _data;
+                }
+
+                if (vrFromDb.Password != vRAddUIDReqDTO.Password)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Invalid Password";
+                    _data.Result = null;
+                    return _data;
+                }
+
+                if (vrFromDb.Status != "NEW")
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "VR UID Allready assigned";
+                    _data.Result = null;
+                    return _data;
+                }
+
+
+                vrFromDb.UniqueId = uniqueId;
+                vrFromDb.Status = "ACTIVE";
+
+                _db.Entry(vrFromDb).State = EntityState.Modified;
+                await _db.SaveChangesAsync();
+
+                _data.IsSuccess = true;
+                _data.Message = "UID Updated Successfully for VR: " + vrFromDb.SerialNumber;
+                _data.Result = "UID Updated Successfully for VR: " + vrFromDb.SerialNumber;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
+
+
     }
 }

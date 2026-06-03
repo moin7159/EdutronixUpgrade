@@ -4,6 +4,7 @@
     {
         public int GroupId { get; set; }
         public Guid CreatedByTEACHER_ID { get; set; }
+        public string GroupName { get; set; }
         public string StartDate { get; set; }
         public string StartTime { get; set; }
         public string EndTDate { get; set; }

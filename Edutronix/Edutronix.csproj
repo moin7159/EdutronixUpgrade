@@ -33,7 +33,9 @@
 
   <ItemGroup>
     <Folder Include="Android\" />
+    <Folder Include="Images\Subject\" />
     <Folder Include="Images\Video\" />
+    <Folder Include="Subject\" />
     <Folder Include="Videos\" />
     <Folder Include="Repositry\Classes\RFID\" />
     <Folder Include="Repositry\Interface\RFID\" />

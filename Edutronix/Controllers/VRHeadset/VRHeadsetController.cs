@@ -43,6 +43,26 @@ namespace Edutronix.Controllers.VRHeadset
             _response.statusCode = HttpStatusCode.OK;
             return Ok(_response);
         }
+
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> AddUID([FromBody] VRAddUIDReqDTO vRAddUIDReqDTO)
+        {
+            var response = await _vr.addUID(vRAddUIDReqDTO);
+            if (!response.IsSuccess)
+            {
+                _response.IsSuccess = false;
+                _response.Result = response.Result;
+                _response.Messages = response.Message;
+                _response.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(_response);
+            }
+
+            _response.IsSuccess = true;
+            _response.Result = response.Result;
+            _response.Messages = response.Message;
+            _response.statusCode = HttpStatusCode.OK;
+            return Ok(_response);
+        }
     }
 }
 

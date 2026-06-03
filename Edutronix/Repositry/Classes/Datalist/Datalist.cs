@@ -214,6 +214,26 @@ namespace Edutronix.Repositry.Classes.Datalist
             }
 
         }
+        public async Task<DataReturn> contentTypeList()
+        {
+            try
+            {
+                var stateFromDb = await _db.contentTypeLists.OrderBy(m => m.ContentType_ID).ToListAsync();
+
+                _data.IsSuccess = true;
+                _data.Message = "Content Type List.";
+                _data.Result = stateFromDb;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+
+        }
         public async Task<DataReturn> statusList(int level)
         {
             try

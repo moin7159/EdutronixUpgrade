@@ -2,6 +2,7 @@
 using DataModel.DTO.Request.Content;
 using DataModel.Model.Content;
 using DataModel.Model.User;
+using DataModel.Model.VRDevice;
 using Edutronix.Helper;
 using Edutronix.Repositry.Interface.Content;
 using Microsoft.EntityFrameworkCore;
@@ -60,7 +61,6 @@ namespace Edutronix.Repositry.Classes.Content
                 return _data;
             }
         }
-
         public async Task<DataReturn> videoByCls(int id)
         {
             try
@@ -99,7 +99,6 @@ namespace Edutronix.Repositry.Classes.Content
                 return _data;
             }
         }
-
         public async Task<DataReturn> videoByStudent(Guid id)
         {
             try
@@ -171,29 +170,49 @@ namespace Edutronix.Repositry.Classes.Content
                     await dto.file.CopyToAsync(stream);
                 }
 
+                var vrContent = new VRContent
+                {
+                    Title = dto.Title,
+                    GroupName = "Name",
+                    TestSerise = "Default",
+                    Description = dto.Description,
+                    Image = ImagePath,
+                    Path = VideoPath,
+                    Status = "ACTIVE",
+                    TypeId = dto.TypeId
+                };
                 var video = new Video_Master
                 {
                     Title = dto.Title,
                     GroupName = "Name",
                     Image = ImagePath,
-                    Path = VideoPath
+                    Path = VideoPath,
+
                 };
 
                 // Attach Classes
                 if (dto.ClassIds?.Any() == true)
                 {
-                    video.Classes = await _db.class_Masters
+                    var Classes = await _db.class_Masters
                         .Where(c => dto.ClassIds.Contains(c.CLASS_ID))
                         .ToListAsync();
+                    video.Classes = Classes;
+                    vrContent.Classes = Classes;
                 }
 
                 // Attach Subjects
                 if (dto.SubjectIds?.Any() == true)
                 {
-                    video.Subjects = await _db.subject_Masters
+                    var Subjects = await _db.subject_Masters
                         .Where(s => dto.SubjectIds.Contains(s.SubjectId))
                         .ToListAsync();
+                    video.Subjects = Subjects;
+                    vrContent.Subjects = Subjects;
                 }
+
+                _db.VRContents.Add(vrContent);
+                await _db.SaveChangesAsync();
+                video.VRContentId = vrContent.VRContentId;
 
                 _db.video_Masters.Add(video);
                 await _db.SaveChangesAsync();
@@ -212,8 +231,6 @@ namespace Edutronix.Repositry.Classes.Content
                 return _data;
             }
         }
-
-
         public async Task<DataReturn> updtVideo(int id, VideoMasterDTO dto)
         {
             try
@@ -230,10 +247,18 @@ namespace Edutronix.Repositry.Classes.Content
                     _data.Result = null;
                     return _data;
                 }
-
+                var vrContent = await _db.VRContents
+                .Include(v => v.Classes)
+                .Include(v => v.Subjects)
+                .FirstOrDefaultAsync(v => v.VRContentId == video.VRContentId);
                 if (dto.Title != null)
                 {
                     video.Title = dto.Title;
+                    vrContent.Title = dto.Title;
+                }
+                if (dto.Description != null)
+                {
+                    vrContent.Description = dto.Description;
                 }
 
                 var uid = Guid.NewGuid().ToString("n");
@@ -263,6 +288,7 @@ namespace Edutronix.Repositry.Classes.Content
                         }
                     }
                     video.Image = ImagePath;
+                    vrContent.Image = ImagePath;
                 }
 
                 if (dto.file != null)
@@ -283,26 +309,35 @@ namespace Edutronix.Repositry.Classes.Content
                         await dto.file.CopyToAsync(stream);
                     }
                     video.Path = VideoPath;
+                    vrContent.Path = VideoPath;
                 }
 
                 video.GroupName = "Name";
+                vrContent.GroupName = "Name";
+                vrContent.TestSerise = "Default";
 
                 video.Classes.Clear();
+                vrContent.Classes.Clear();
                 // Attach Classes
                 if (dto.ClassIds?.Any() == true)
                 {
-                    video.Classes = await _db.class_Masters
+                    var Classes = await _db.class_Masters
                         .Where(c => dto.ClassIds.Contains(c.CLASS_ID))
                         .ToListAsync();
+                    video.Classes = Classes;
+                    vrContent.Classes = Classes;
+
                 }
 
                 // Attach Subjects
                 video.Subjects.Clear();
                 if (dto.SubjectIds?.Any() == true)
                 {
-                    video.Subjects = await _db.subject_Masters
+                    var Subjects = await _db.subject_Masters
                         .Where(s => dto.SubjectIds.Contains(s.SubjectId))
                         .ToListAsync();
+                    video.Subjects = Subjects;
+                    vrContent.Subjects = Subjects;
                 }
                 await _db.SaveChangesAsync();
 
@@ -310,6 +345,49 @@ namespace Edutronix.Repositry.Classes.Content
                 _data.IsSuccess = true;
                 _data.Message = "Video Updated Successfully";
                 _data.Result = new { Image = "/" + video.Image, Video = "/" + video.Path };
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
+        public async Task<DataReturn> deleteVideo(int id)
+        {
+            try
+            {
+                var video = await _db.video_Masters.FindAsync(id);
+
+                if (video == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Video Not Found.";
+                    _data.Result = null;
+                    return _data;
+                }
+                var vRContent = await _db.VRContents.FindAsync(video.VRContentId);
+                _db.video_Masters.Remove(video);
+                _db.VRContents.Remove(vRContent);
+                await _db.SaveChangesAsync();
+
+                var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), video.Image);
+                if (File.Exists(oldImagePath))
+                {
+                    File.Delete(oldImagePath);
+                }
+
+                var oldVideoPath = Path.Combine(Directory.GetCurrentDirectory(), video.Path);
+                if (File.Exists(oldVideoPath))
+                {
+                    File.Delete(oldVideoPath);
+                }
+
+                _data.IsSuccess = true;
+                _data.Message = "Video Deleted Successfully";
+                _data.Result = null;
                 return _data;
             }
             catch (Exception ex)

@@ -52,6 +52,21 @@ namespace DataAccess.Migrations
                     b.ToTable("ClassTeacherRel", (string)null);
                 });
 
+            modelBuilder.Entity("Class_MasterVRContent", b =>
+                {
+                    b.Property<int>("ClassesCLASS_ID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VRContentsVRContentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClassesCLASS_ID", "VRContentsVRContentId");
+
+                    b.HasIndex("VRContentsVRContentId");
+
+                    b.ToTable("VRContClsRel", (string)null);
+                });
+
             modelBuilder.Entity("Class_MasterVideo_Master", b =>
                 {
                     b.Property<int>("ClassesCLASS_ID")
@@ -276,6 +291,62 @@ namespace DataAccess.Migrations
                     b.ToTable("teacherActivations");
                 });
 
+            modelBuilder.Entity("DataModel.Model.Content.Subject_Master", b =>
+                {
+                    b.Property<int>("SubjectId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SubjectId"));
+
+                    b.Property<string>("GroupName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Path")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubjectName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("SubjectId");
+
+                    b.ToTable("subject_Masters");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Content.Video_Master", b =>
+                {
+                    b.Property<int>("VideoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VideoId"));
+
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Image")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("VRContentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("VideoId");
+
+                    b.ToTable("video_Masters");
+                });
+
             modelBuilder.Entity("DataModel.Model.Franchise.Franchise_Master", b =>
                 {
                     b.Property<int>("FRANCHISE_ID")
@@ -461,6 +532,26 @@ namespace DataAccess.Migrations
                     b.HasKey("CAST_ID");
 
                     b.ToTable("castCategoryLists");
+                });
+
+            modelBuilder.Entity("DataModel.Model.Lists.ContentTypeList", b =>
+                {
+                    b.Property<int>("ContentType_ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ContentType_ID"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsFile")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ContentType_ID");
+
+                    b.ToTable("contentTypeLists");
                 });
 
             modelBuilder.Entity("DataModel.Model.Lists.DesignationList", b =>
@@ -1000,59 +1091,6 @@ namespace DataAccess.Migrations
                     b.ToTable("school_Masters");
                 });
 
-            modelBuilder.Entity("DataModel.Model.School.Subject_Master", b =>
-                {
-                    b.Property<int>("SubjectId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SubjectId"));
-
-                    b.Property<string>("GroupName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Path")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("SubjectName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("SubjectId");
-
-                    b.ToTable("subject_Masters");
-                });
-
-            modelBuilder.Entity("DataModel.Model.School.Video_Master", b =>
-                {
-                    b.Property<int>("VideoId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VideoId"));
-
-                    b.Property<string>("GroupName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Image")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Path")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("VideoId");
-
-                    b.ToTable("video_Masters");
-                });
-
             modelBuilder.Entity("DataModel.Model.Student.Sessions_Master", b =>
                 {
                     b.Property<int>("SESSIONS_ID")
@@ -1499,9 +1537,6 @@ namespace DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VRContentId"));
 
-                    b.Property<int>("CLASS_ID")
-                        .HasColumnType("int");
-
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -1512,14 +1547,8 @@ namespace DataAccess.Migrations
                     b.Property<string>("Image")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("LEVEL_ID")
-                        .HasColumnType("int");
-
                     b.Property<string>("Path")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("SUBJECT_ID")
-                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1531,6 +1560,9 @@ namespace DataAccess.Migrations
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
 
                     b.HasKey("VRContentId");
 
@@ -1553,6 +1585,10 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EndTime")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GroupName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -1628,6 +1664,21 @@ namespace DataAccess.Migrations
                     b.ToTable("LevelSubjRel", (string)null);
                 });
 
+            modelBuilder.Entity("Subject_MasterVRContent", b =>
+                {
+                    b.Property<int>("SubjectsSubjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VRContentsVRContentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SubjectsSubjectId", "VRContentsVRContentId");
+
+                    b.HasIndex("VRContentsVRContentId");
+
+                    b.ToTable("VRContSubRel", (string)null);
+                });
+
             modelBuilder.Entity("Subject_MasterVideo_Master", b =>
                 {
                     b.Property<int>("SubjectsSubjectId")
@@ -1696,7 +1747,7 @@ namespace DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                    b.HasOne("DataModel.Model.Content.Subject_Master", null)
                         .WithMany()
                         .HasForeignKey("SubjectsSubjectId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1718,6 +1769,21 @@ namespace DataAccess.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Class_MasterVRContent", b =>
+                {
+                    b.HasOne("DataModel.Model.School.Class_Master", null)
+                        .WithMany()
+                        .HasForeignKey("ClassesCLASS_ID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.VRDevice.VRContent", null)
+                        .WithMany()
+                        .HasForeignKey("VRContentsVRContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Class_MasterVideo_Master", b =>
                 {
                     b.HasOne("DataModel.Model.School.Class_Master", null)
@@ -1726,7 +1792,7 @@ namespace DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DataModel.Model.School.Video_Master", null)
+                    b.HasOne("DataModel.Model.Content.Video_Master", null)
                         .WithMany()
                         .HasForeignKey("VideosVideoId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1752,22 +1818,37 @@ namespace DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                    b.HasOne("DataModel.Model.Content.Subject_Master", null)
                         .WithMany()
                         .HasForeignKey("SubjectsSubjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Subject_MasterVideo_Master", b =>
+            modelBuilder.Entity("Subject_MasterVRContent", b =>
                 {
-                    b.HasOne("DataModel.Model.School.Subject_Master", null)
+                    b.HasOne("DataModel.Model.Content.Subject_Master", null)
                         .WithMany()
                         .HasForeignKey("SubjectsSubjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("DataModel.Model.School.Video_Master", null)
+                    b.HasOne("DataModel.Model.VRDevice.VRContent", null)
+                        .WithMany()
+                        .HasForeignKey("VRContentsVRContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Subject_MasterVideo_Master", b =>
+                {
+                    b.HasOne("DataModel.Model.Content.Subject_Master", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsSubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DataModel.Model.Content.Video_Master", null)
                         .WithMany()
                         .HasForeignKey("VideosVideoId")
                         .OnDelete(DeleteBehavior.Cascade)
