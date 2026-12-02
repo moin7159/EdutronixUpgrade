@@ -16,39 +16,37 @@ namespace Edutronix.Controllers.Professional
     public class ProfessionalController : ControllerBase
     {
         private readonly IProfessional _professional;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public ProfessionalController(IProfessional professional)
         {
             _professional = professional;
-            _response = new();
-            _data = new();
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> SingleProfessional([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             var response = await _professional.singleProfessional(id);
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ProfessionalProfile([FromBody] Guid Id)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -57,11 +55,11 @@ namespace Edutronix.Controllers.Professional
 
             if (LoginId != Id)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
 
 
@@ -69,23 +67,24 @@ namespace Edutronix.Controllers.Professional
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> UpdateProfessional([FromBody] ProfessionalUpdateDTO professionalUpdateDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -94,34 +93,35 @@ namespace Edutronix.Controllers.Professional
 
             if (LoginId != professionalUpdateDTO.LOGIN_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
             var response = await _professional.updateProfessional(professionalUpdateDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ProfessionalPhotoUpload(Guid professionalLoginId, IFormFile file)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -130,34 +130,35 @@ namespace Edutronix.Controllers.Professional
 
             if (LoginId != professionalLoginId)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
             var response = await _professional.professionalPhotoUpload(professionalLoginId, file);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ProfessionalList([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -166,48 +167,49 @@ namespace Edutronix.Controllers.Professional
 
             if (LoginId != id)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
 
             var response = await _professional.professionalList(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ProfListByProfession([FromBody] string profession)
         {
+            var apiResponse = new APIResponse();
             var response = await _professional.profListByProfession(profession);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
     }
 }

@@ -13,146 +13,147 @@ namespace Edutronix.Controllers.Content
     public class VideoController : ControllerBase
     {
         private readonly IVideo _video;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public VideoController(IVideo video)
         {
             _video = video;
-            this._response = new();
-            this._data = new();
         }
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AllVideos()
         {
+            var apiResponse = new APIResponse();
             var response = await _video.allVideos();
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> VideoByCls([FromBody] int id)
         {
+            var apiResponse = new APIResponse();
             var response = await _video.videoByCls(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> VideoByStudent([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             var response = await _video.videoByStudent(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AddVideo(VideoMasterDTO dto)
         {
+            var apiResponse = new APIResponse();
             if (dto.Image == null || dto.Image.Length == 0 || dto.file == null || dto.file.Length == 0)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Null / Invalid File";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Null / Invalid File";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var ImageExt = Path.GetExtension(dto.Image.FileName).ToLower().ToString();
 
             if (ImageExt != ".jpg" && ImageExt != ".jpeg" && ImageExt != ".png")
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid image format. must be jpg/jpeg/png";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid image format. must be jpg/jpeg/png";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var VideoExt = Path.GetExtension(dto.file.FileName).ToLower().ToString();
 
             if (VideoExt != ".mp4")
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Video format. must MP4 only";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Video format. must MP4 only";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _video.addVideo(dto);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> UpdtVideo(int id, VideoMasterDTO dto)
         {
+            var apiResponse = new APIResponse();
             if (dto.Image != null)
             {
                 var ImageExt = Path.GetExtension(dto.Image.FileName).ToLower().ToString();
 
                 if (ImageExt != ".jpg" && ImageExt != ".jpeg" && ImageExt != ".png")
                 {
-                    _response.IsSuccess = false;
-                    _response.Result = null;
-                    _response.Messages = "Invalid image format. must be jpg/jpeg/png";
-                    _response.statusCode = HttpStatusCode.BadRequest;
-                    return BadRequest(_response);
+                    apiResponse.IsSuccess = false;
+                    apiResponse.Result = null;
+                    apiResponse.Messages = "Invalid image format. must be jpg/jpeg/png";
+                    apiResponse.statusCode = HttpStatusCode.BadRequest;
+                    return BadRequest(apiResponse);
                 }
             }
 
@@ -162,11 +163,11 @@ namespace Edutronix.Controllers.Content
 
                 if (VideoExt != ".mp4")
                 {
-                    _response.IsSuccess = false;
-                    _response.Result = null;
-                    _response.Messages = "Invalid Video format. must MP4 only";
-                    _response.statusCode = HttpStatusCode.BadRequest;
-                    return BadRequest(_response);
+                    apiResponse.IsSuccess = false;
+                    apiResponse.Result = null;
+                    apiResponse.Messages = "Invalid Video format. must MP4 only";
+                    apiResponse.statusCode = HttpStatusCode.BadRequest;
+                    return BadRequest(apiResponse);
                 }
             }
 
@@ -174,39 +175,40 @@ namespace Edutronix.Controllers.Content
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> DeleteVideo(int id)
         {
+            var apiResponse = new APIResponse();
             var response = await _video.deleteVideo(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
     }
 }

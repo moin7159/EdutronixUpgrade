@@ -14,16 +14,15 @@ namespace Edutronix.Repositry.Classes.Admin
     public class Admin : IAdmin
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         public Admin(ApplicationDbContext db)
         {
             _db = db;
-            _data = new();
         }
 
         public async Task<DataReturn> adminProflList()
         {
+            var _data = new DataReturn();
             try
             {
                 var profList = await (from prof in _db.professional_Masters
@@ -79,6 +78,7 @@ namespace Edutronix.Repositry.Classes.Admin
 
         public async Task<DataReturn> adminProflListByProfession(string profession)
         {
+            var _data = new DataReturn();
             try
             {
                 var profList = await (from prof in _db.professional_Masters
@@ -135,6 +135,7 @@ namespace Edutronix.Repositry.Classes.Admin
 
         public async Task<DataReturn> adminProfProfile(Guid Id)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherProfile = await (from prof in _db.professional_Masters
@@ -193,6 +194,7 @@ namespace Edutronix.Repositry.Classes.Admin
 
         public async Task<DataReturn> adminUpdateProf(ProfessionalUpdateDTO professionalUpdateDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var profFromDb = (from p in _db.professional_Masters
@@ -241,6 +243,7 @@ namespace Edutronix.Repositry.Classes.Admin
 
         public async Task<DataReturn> adminProfPhotoUpload(Guid professionalLoginId, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
                 var profFromDb = (from p in _db.professional_Masters
@@ -305,6 +308,7 @@ namespace Edutronix.Repositry.Classes.Admin
 
         public async Task<DataReturn> studActReqList()
         {
+            var _data = new DataReturn();
             try
             {
                 var studActReq = await (from studAct in _db.studentActivations
@@ -367,6 +371,7 @@ namespace Edutronix.Repositry.Classes.Admin
         }
         public async Task<DataReturn> studActReqAll()
         {
+            var _data = new DataReturn();
             try
             {
                 var studActReq = await (from studAct in _db.studentActivations
@@ -427,6 +432,7 @@ namespace Edutronix.Repositry.Classes.Admin
         }
         public async Task<DataReturn> teachActReqList()
         {
+            var _data = new DataReturn();
             try
             {
                 var studActReq = await (from TeachAct in _db.teacherActivations
@@ -479,6 +485,7 @@ namespace Edutronix.Repositry.Classes.Admin
         }
         public async Task<DataReturn> teachActReqAll()
         {
+            var _data = new DataReturn();
             try
             {
                 var studActReq = await (from TeachAct in _db.teacherActivations
@@ -529,6 +536,7 @@ namespace Edutronix.Repositry.Classes.Admin
         }
         public async Task<DataReturn> studentActivation(Guid adminId, StudActReqDTO studActReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var studentFromDb = await (
@@ -580,6 +588,7 @@ namespace Edutronix.Repositry.Classes.Admin
         }
         public async Task<DataReturn> teacherActivation(Guid adminId, StudActReqDTO studActReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = await (

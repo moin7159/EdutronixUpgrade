@@ -22,14 +22,12 @@ namespace Edutronix.Repositry.Classes.User
     {
         private readonly ApplicationDbContext _db;
         private string secretKey;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         Otp otp = new Otp();
         public User(ApplicationDbContext db, IConfiguration configuration)
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
-            _data = new();
 
         }
 
@@ -58,6 +56,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> UserRegistration(RegisterationRequestDTO registerationRequestDTO, BrowserDTO browser)
         {
+            var _data = new DataReturn();
             try
             {
 
@@ -170,7 +169,7 @@ namespace Edutronix.Repositry.Classes.User
                 string subject = "User Registred with " + login.EMAIL + " on Edutronix EDUROBOTIX App";
                 string mailBody = "Dear User<br/><br/>You are Registred on Edutronix EDUROBOTIX App for:<br/>Email: " + login.EMAIL + "<br/>Contact: " + login.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + login.PASSWORD + "<br/>School: " + school.SchoolName + "<br/>Unique ID: " + login.USER_ID + "<br/>Status: " + login.STATUS + "<br/><br/>Kindly verify account with OTP<br/><br/>";
                 string mailids = login.EMAIL + "," + school.Email + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 _data.IsSuccess = true;
                 _data.Message = "Registration Successfull";
@@ -312,6 +311,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> GetOTP(Guid id)
         {
+            var _data = new DataReturn();
             var login = await _db.user_Logins.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
             if (login == null)
             {
@@ -322,7 +322,7 @@ namespace Edutronix.Repositry.Classes.User
             }
             try
             {
-                var sentotp = otp.sendotp(login.CONTACT, login.EMAIL);
+                var sentotp = await otp.SendOtpAsync(login.CONTACT, login.EMAIL);
                 _data.IsSuccess = true;
                 _data.Message = "OTP Sent to: " + login.CONTACT + " and " + login.EMAIL;
                 _data.Result = sentotp;
@@ -339,6 +339,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> UserActivate(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
@@ -358,7 +359,7 @@ namespace Edutronix.Repositry.Classes.User
                 string subject = "Your Account " + loginFromDB.EMAIL + " is activated for Edutronix - Edurobotix App";
                 string mailBody = "Dear User<br/><br/>Your Account for Edutronix - Edurobotix App is Activated for:<br/>Email: " + loginFromDB.EMAIL + "<br/>Contact: " + loginFromDB.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + loginFromDB.PASSWORD + "<br/>Unique ID: " + loginFromDB.USER_ID + "<br/>Role: " + loginFromDB.ROLE + "<br/><br/><br/>";
                 string mailids = loginFromDB.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 _data.IsSuccess = true;
                 _data.Message = "User Account Activated";
@@ -377,6 +378,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> changePassword(ChangePasswordDTO changePasswordDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.Where(m => m.LOGIN_ID == changePasswordDTO.LOGIN_ID).FirstOrDefaultAsync();
@@ -404,7 +406,7 @@ namespace Edutronix.Repositry.Classes.User
                 string subject = "Your Password for Account " + loginFromDB.EMAIL + " is Changed for Edutronix - Edurobotix App";
                 string mailBody = "Dear User<br/><br/>Your Account Password of Edutronix - Edurobotix App is Changed for:<br/>Email: " + loginFromDB.EMAIL + "<br/>Contact: " + loginFromDB.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + loginFromDB.PASSWORD + "<br/>Unique ID: " + loginFromDB.USER_ID + "<br/>Role: " + loginFromDB.ROLE + "<br/><br/><br/>";
                 string mailids = loginFromDB.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 _data.IsSuccess = true;
                 _data.Message = "Password Changed Successfully.";
@@ -423,6 +425,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> forgotPassword(string username)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.FirstOrDefaultAsync(m => m.CONTACT.ToLower() == username.ToLower() || m.EMAIL.ToLower() == username.ToLower() || m.USER_ID.ToLower() == username.ToLower());
@@ -434,7 +437,7 @@ namespace Edutronix.Repositry.Classes.User
                     return _data;
                 }
 
-                var sentotp = otp.sendotp(loginFromDB.CONTACT, loginFromDB.EMAIL);
+                var sentotp = await otp.SendOtpAsync(loginFromDB.CONTACT, loginFromDB.EMAIL);
 
                 OTPResponseDTO otpreponse = new OTPResponseDTO();
 
@@ -459,6 +462,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> newPassword(Guid LOGIN_ID, string Password)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.Where(m => m.LOGIN_ID == LOGIN_ID).FirstOrDefaultAsync();
@@ -480,7 +484,7 @@ namespace Edutronix.Repositry.Classes.User
                 string subject = "Your Password for Account " + loginFromDB.EMAIL + " is Changed for Edutronix - Edurobotix App";
                 string mailBody = "Dear User<br/><br/>Your Account Password of Edutronix - Edurobotix App is Changed for:<br/>Email: " + loginFromDB.EMAIL + "<br/>Contact: " + loginFromDB.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + loginFromDB.PASSWORD + "<br/>Unique ID: " + loginFromDB.USER_ID + "<br/>Role: " + loginFromDB.ROLE + "<br/><br/><br/>";
                 string mailids = loginFromDB.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 _data.IsSuccess = true;
                 _data.Message = "Password Changed Successfully.";
@@ -500,6 +504,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> sessionValidate(Guid id, string token)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
@@ -553,6 +558,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> changeMobile(ChangeContactDTO changeContactDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 int checkContact = await _db.user_Logins.CountAsync(e => e.CONTACT == changeContactDTO.NewContact);
@@ -579,7 +585,7 @@ namespace Edutronix.Repositry.Classes.User
                     return _data;
                 }
 
-                var sentotp = otp.sendotp(changeContactDTO.NewContact, loginFromDB.EMAIL);
+                var sentotp = await otp.SendOtpAsync(changeContactDTO.NewContact, loginFromDB.EMAIL);
                 var mycontact = otp.Encrypt(changeContactDTO.NewContact);
 
                 ChangeContactRespDTO changeContactRespDTO = new ChangeContactRespDTO();
@@ -608,6 +614,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> changeEmail(ChangeContactDTO changeContactDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 int checkContact = await _db.user_Logins.CountAsync(e => e.EMAIL == changeContactDTO.NewContact);
@@ -634,7 +641,7 @@ namespace Edutronix.Repositry.Classes.User
                     return _data;
                 }
 
-                var sentotp = otp.sendotp(loginFromDB.CONTACT, changeContactDTO.NewContact);
+                var sentotp = await otp.SendOtpAsync(loginFromDB.CONTACT, changeContactDTO.NewContact);
                 var mycontact = otp.Encrypt(changeContactDTO.NewContact);
 
                 ChangeContactRespDTO changeContactRespDTO = new ChangeContactRespDTO();
@@ -662,6 +669,7 @@ namespace Edutronix.Repositry.Classes.User
         }
         public async Task<DataReturn> confirmChange(Guid LOGIN_ID, string contact, string type)
         {
+            var _data = new DataReturn();
             try
             {
                 var loginFromDB = await _db.user_Logins.Where(m => m.LOGIN_ID == LOGIN_ID).FirstOrDefaultAsync();
@@ -693,7 +701,7 @@ namespace Edutronix.Repositry.Classes.User
                 string subject = "Your Mobile No. / Email for Account " + loginFromDB.USER_ID + " is Changed for Edutronix - Edurobotix App";
                 string mailBody = "Dear User<br/><br/>Your Account Mobile No. / Email of Edutronix - Edurobotix App is Changed for:<br/>Email: " + loginFromDB.EMAIL + "<br/>Contact: " + loginFromDB.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + loginFromDB.PASSWORD + "<br/>Unique ID: " + loginFromDB.USER_ID + "<br/>Role: " + loginFromDB.ROLE + "<br/><br/><br/>";
                 string mailids = loginFromDB.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 _data.IsSuccess = true;
                 _data.Message = "Mobile No. / Email Changed Successfully. Kindly Logout and Login again.";

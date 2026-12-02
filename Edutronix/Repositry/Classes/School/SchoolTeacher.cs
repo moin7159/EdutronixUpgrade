@@ -17,17 +17,16 @@ namespace Edutronix.Repositry.Classes.School
     public class SchoolTeacher : ISchoolTeacher
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public SchoolTeacher(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
 
         public async Task<DataReturn> teacherList(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherList = await (from tech in _db.teacher_Masters
@@ -72,6 +71,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> addTeacher(Guid LoginId, AddTeacherDTO addTeacherDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var user = _db.user_Logins.FirstOrDefault(m => m.EMAIL.ToLower() == addTeacherDTO.Email.ToLower() || m.CONTACT.ToLower() == addTeacherDTO.Contact.ToLower());
@@ -118,7 +118,7 @@ namespace Edutronix.Repositry.Classes.School
                 string subject = "User Registred with " + login.EMAIL + " on Smart Education App";
                 string mailBody = "Dear User<br/><br/>You are Registred on Smart Education App for:<br/>Email: " + login.EMAIL + "<br/>Contact: " + login.CONTACT + "<br/>Role:" + login.ROLE + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + login.PASSWORD + "<br/>School: " + school.SchoolName + "<br/>Unique ID: " + login.USER_ID + "<br/>Status: " + login.STATUS + "<br/><br/>Kindly verify account with OTP and change default password upon first login<br/><br/>";
                 string mailids = login.EMAIL + "," + schoollogin.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                mail.SendMailAsync(mailids, subject, mailBody);
 
 
                 _data.IsSuccess = true;
@@ -136,6 +136,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> teacherProfile(Guid teachId, Guid schoolId)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherProfile = await (from school in _db.school_Masters
@@ -200,6 +201,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> updateTeacher(Guid schoolId, TeacherUpdateDTO teacherUpdateDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = (from sch in _db.school_Masters
@@ -251,6 +253,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> teacherPhotoUpload(Guid schoolId, Guid teacherLoginId, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = (from sch in _db.school_Masters
@@ -316,6 +319,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> assignTeacherClass(Guid schoolId, AssignTeacherClassDTO assignTeacherClassDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = await (from sch in _db.school_Masters
@@ -366,6 +370,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> removeTeacherClass(Guid schoolId, AssignTeacherClassDTO assignTeacherClassDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = await (from sch in _db.school_Masters
@@ -416,6 +421,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> teacherListByClass(int classid, Guid LoginId)
         {
+            var _data = new DataReturn();
             try
             {
                 var teachList = await
@@ -463,6 +469,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> teacherActivationReq(Guid LoginId, Guid teacherId)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDB = await

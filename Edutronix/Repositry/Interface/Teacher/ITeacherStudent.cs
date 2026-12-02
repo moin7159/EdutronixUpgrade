@@ -13,7 +13,7 @@ namespace Edutronix.Repositry.Interface.Teacher
         public Task<DataReturn> studentProfile(Guid LoginId, Guid schoolId);
         public Task<DataReturn> updateStudent(Guid schoolId, StudentUpdateDTO student);
         public Task<DataReturn> updateClass(Guid schoolId, UpdateClassDTO updateClassDTO);
-        public Task<DataReturn> studentPhotoUpload(Guid schoolId, Guid studentLoginId, IFormFile file);
+        public Task<DataReturn> studentPhotoUpload(Guid teacherId, Guid studentLoginId, IFormFile file);
         public Task<DataReturn> studentActivationReq(Guid LoginId, StudentActivationReqDTO studentActivationReqDTO);
 
     }

@@ -8,6 +8,7 @@
         public Guid DeviceId { get; set; }
         public string StartDate { get; set; }
         public string StartTime { get; set; }
+        public bool IsActive { get; set; }
 
     }
 }

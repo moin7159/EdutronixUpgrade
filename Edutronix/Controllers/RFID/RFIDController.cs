@@ -19,42 +19,40 @@ namespace Edutronix.Controllers.RFID
     {
         private readonly IMqttClientPublisher _mqtt;
         private readonly IRFIDUser _rfid;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public RFIDController(IRFIDUser rfid, IMqttClientPublisher mqtt)
         {
             _mqtt = mqtt;
             _rfid = rfid;
-            this._response = new();
-            this._data = new();
         }
 
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> RFIDSend([FromBody] SendRFIDReqDTO sendRFIDReqDTO)
         {
+            var apiResponse = new APIResponse();
             var response = await _rfid.rfidSend(sendRFIDReqDTO);
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AddRFID([FromBody] AddRFIDReqDTO addRFIDReqDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -64,44 +62,46 @@ namespace Edutronix.Controllers.RFID
             var response = await _rfid.addRFID(LoginId, addRFIDReqDTO);
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> RFIDLogin([FromBody] RFIDLoginReqDTO rFIDLoginReqDTO)
         {
+            var apiResponse = new APIResponse();
             var loginResponse = await _rfid.rfidLogin(rFIDLoginReqDTO);
             if (loginResponse == null)
             {
-                _response.IsSuccess = false;
-                _response.Result = loginResponse.Result;
-                _response.Messages = loginResponse.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = loginResponse.Result;
+                apiResponse.Messages = loginResponse.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
 
             }
 
-            _response.IsSuccess = true;
-            _response.Result = loginResponse.Result;
-            _response.Messages = loginResponse.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = loginResponse.Result;
+            apiResponse.Messages = loginResponse.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ReadNewRFID([FromBody] ReadNewRFIDReqDTO readNewRFIDReqDTO)
         {
+            var apiResponse = new APIResponse();
             var topic = "rfid/control/" + readNewRFIDReqDTO.ClientId;
 
             Payload payload = new Payload();
@@ -116,31 +116,32 @@ namespace Edutronix.Controllers.RFID
             //await _commandService.SendCommandAsync(topic, jsonPayload, false);
 
 
-            _response.IsSuccess = true;
-            _response.Result = new
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = new
             {
                 success = true,
                 topic,
                 jsonPayload,
             };
-            _response.Messages = "Scan Requested || Tap RFID on Scanner";
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
-
-
+            apiResponse.Messages = "Scan Requested || Tap RFID on Scanner";
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
+
+
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AssignRFID([FromBody] AssignRFIDReqDTO assignRFIDReqDTO)
         {
+            var apiResponse = new APIResponse();
             var loginResponse = await _rfid.assignRFID(assignRFIDReqDTO);
             if (!loginResponse.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = loginResponse.Result;
-                _response.Messages = loginResponse.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = loginResponse.Result;
+                apiResponse.Messages = loginResponse.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
 
             }
 
@@ -156,11 +157,11 @@ namespace Edutronix.Controllers.RFID
             //await _commandService.SendCommandAsync(topic, jsonPayload, false);
             await _mqtt.PublishAsync(topic, jsonPayload, false);
 
-            _response.IsSuccess = true;
-            _response.Result = loginResponse.Result;
-            _response.Messages = loginResponse.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = loginResponse.Result;
+            apiResponse.Messages = loginResponse.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
 

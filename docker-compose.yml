@@ -1,0 +1,19 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Edutronix/Dockerfile
+    image: edutronix-api
+    container_name: edutronix-api
+    ports:
+      - "5019:5019"
+      - "1883:1883"
+    volumes:
+      - ./Edutronix/Images:/app/Images
+      - ./Edutronix/Videos:/app/Videos
+      - ./Edutronix/Android:/app/Android
+      - ./Edutronix/Files:/app/Files
+      - ./Edutronix/Uploads:/app/Uploads
+      - ./Edutronix/Subject:/app/Subject
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=EdutronixAPI;Username=postgres;Password=123456

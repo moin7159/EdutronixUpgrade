@@ -1,7 +1,6 @@
 ﻿using DataModel.DTO.Request.User;
 using DataModel.DTO.Response;
 using DataModel.DTO.Response.User;
-using DataModel.Model.User;
 using Edutronix.Helper;
 using Edutronix.Repositry.Interface.User;
 using Microsoft.AspNetCore.Authentication;
@@ -18,27 +17,24 @@ namespace Edutronix.Controllers.User
     public class UserController : ControllerBase
     {
         private readonly IUser _user;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public UserController(IUser user)
         {
             _user = user;
-            _response = new();
-            _data = new();
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> Login([FromBody] LoginReqestDTO loginReqestDTO)
         {
+            var apiResponse = new APIResponse();
 
             if (loginReqestDTO.Platform == " " || loginReqestDTO.Platform == null)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid Platform";
-                _response.Messages = "Invalid Platform";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid Platform";
+                apiResponse.Messages = "Invalid Platform";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             BrowserDTO browser = new BrowserDTO();
@@ -64,11 +60,11 @@ namespace Edutronix.Controllers.User
                 }
                 else
                 {
-                    _response.IsSuccess = false;
-                    _response.Result = "Request missing USER-AGENT";
-                    _response.Messages = "Request missing USER-AGENT";
-                    _response.statusCode = HttpStatusCode.BadRequest;
-                    return BadRequest(_response);
+                    apiResponse.IsSuccess = false;
+                    apiResponse.Result = "Request missing USER-AGENT";
+                    apiResponse.Messages = "Request missing USER-AGENT";
+                    apiResponse.statusCode = HttpStatusCode.BadRequest;
+                    return BadRequest(apiResponse);
                 }
             }
             else
@@ -80,31 +76,32 @@ namespace Edutronix.Controllers.User
             var loginResponse = await _user.Userlogin(loginReqestDTO, browser);
             if (loginResponse == null)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Username or Password Incorrect";
-                _response.Messages = "Username or Password Incorrect";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Username or Password Incorrect";
+                apiResponse.Messages = "Username or Password Incorrect";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
 
             }
 
-            _response.IsSuccess = true;
-            _response.Result = loginResponse;
-            _response.Messages = "Login Success.";
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = loginResponse;
+            apiResponse.Messages = "Login Success.";
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> Register([FromBody] RegisterationRequestDTO registerationRequestDTO)
         {
+            var apiResponse = new APIResponse();
             if (registerationRequestDTO.Platform == " " || registerationRequestDTO.Platform == null)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid Platform";
-                _response.Messages = "Invalid Platform";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid Platform";
+                apiResponse.Messages = "Invalid Platform";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             BrowserDTO browser = new BrowserDTO();
@@ -130,11 +127,11 @@ namespace Edutronix.Controllers.User
                 }
                 else
                 {
-                    _response.IsSuccess = false;
-                    _response.Result = "Request missing USER-AGENT";
-                    _response.Messages = "Request missing USER-AGENT";
-                    _response.statusCode = HttpStatusCode.BadRequest;
-                    return BadRequest(_response);
+                    apiResponse.IsSuccess = false;
+                    apiResponse.Result = "Request missing USER-AGENT";
+                    apiResponse.Messages = "Request missing USER-AGENT";
+                    apiResponse.statusCode = HttpStatusCode.BadRequest;
+                    return BadRequest(apiResponse);
                 }
             }
             else
@@ -146,24 +143,25 @@ namespace Edutronix.Controllers.User
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
+            return Ok(apiResponse);
         }
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> GetOTP([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
 
             var handler = new JwtSecurityTokenHandler();
@@ -173,22 +171,22 @@ namespace Edutronix.Controllers.User
 
             if (id.ToString() != LoginId)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid ID or Token";
-                _response.Messages = "Invalid ID or Token";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid ID or Token";
+                apiResponse.Messages = "Invalid ID or Token";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.GetOTP(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             OTPResponseDTO otpreponse = new OTPResponseDTO();
@@ -196,18 +194,19 @@ namespace Edutronix.Controllers.User
             otpreponse.LOGIN_ID = id;
             otpreponse.OTP_Key = response.Result.ToString();
 
-            _response.IsSuccess = true;
-            _response.Result = otpreponse;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = otpreponse;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
+            return Ok(apiResponse);
         }
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> SubmitOTP([FromBody] SubmitOtpDTO submitOtpDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
 
             var handler = new JwtSecurityTokenHandler();
@@ -217,11 +216,11 @@ namespace Edutronix.Controllers.User
 
             if (submitOtpDTO.LOGIN_ID.ToString() != LoginId)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid ID or Token";
-                _response.Messages = "Invalid ID or Token";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid ID or Token";
+                apiResponse.Messages = "Invalid ID or Token";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
             Otp otpobj = new Otp();
 
@@ -229,43 +228,44 @@ namespace Edutronix.Controllers.User
 
             if (sentOTP != submitOtpDTO.OTP)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid OTP";
-                _response.Messages = "Invalid OTP";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid OTP";
+                apiResponse.Messages = "Invalid OTP";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.UserActivate(submitOtpDTO.LOGIN_ID);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ChangePassword([FromBody] ChangePasswordDTO changePasswordDTO)
         {
+            var apiResponse = new APIResponse();
             if (changePasswordDTO.CurrentPassword == changePasswordDTO.NewPassword)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Current Password and New Password can not be same.";
-                _response.Messages = "Invalid ID or Token";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Current Password and New Password can not be same.";
+                apiResponse.Messages = "Invalid ID or Token";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             string token = await HttpContext.GetTokenAsync("access_token");
@@ -277,105 +277,108 @@ namespace Edutronix.Controllers.User
 
             if (changePasswordDTO.LOGIN_ID.ToString() != LoginId)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid ID or Token";
-                _response.Messages = "Invalid ID or Token";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid ID or Token";
+                apiResponse.Messages = "Invalid ID or Token";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.changePassword(changePasswordDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [AllowAnonymous]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ForgotPassword([FromBody] string username)
         {
+            var apiResponse = new APIResponse();
             var response = await _user.forgotPassword(username);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [AllowAnonymous]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> NewPassword([FromBody] NewPasswordDTO newPasswordDTO)
         {
+            var apiResponse = new APIResponse();
             Otp otpobj = new Otp();
 
             var sentOTP = otpobj.Decrypt(newPasswordDTO.OTP_Key);
 
             if (newPasswordDTO.Password != newPasswordDTO.ConfirmPassword)
             {
-                _response.IsSuccess = false;
-                _response.Result = "New Password and Confirm Password not Maching";
-                _response.Messages = "New Password and Confirm Password not Maching";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "New Password and Confirm Password not Maching";
+                apiResponse.Messages = "New Password and Confirm Password not Maching";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             if (sentOTP != newPasswordDTO.OTP)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid OTP";
-                _response.Messages = "Invalid OTP";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid OTP";
+                apiResponse.Messages = "Invalid OTP";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.newPassword(newPasswordDTO.LOGIN_ID, newPasswordDTO.Password);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> SessionValidate([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
 
             Console.WriteLine(token);
@@ -387,36 +390,37 @@ namespace Edutronix.Controllers.User
 
             if (id.ToString() != LoginId)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid ID or Token";
-                _response.Messages = "Invalid ID or Token";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid ID or Token";
+                apiResponse.Messages = "Invalid ID or Token";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.sessionValidate(id, token);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ChangeMobile([FromBody] ChangeContactDTO changeContactDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -425,36 +429,37 @@ namespace Edutronix.Controllers.User
 
             if (IdFromToken != changeContactDTO.LOGIN_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.changeMobile(changeContactDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ChangeEmail([FromBody] ChangeContactDTO changeContactDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -463,37 +468,38 @@ namespace Edutronix.Controllers.User
 
             if (IdFromToken != changeContactDTO.LOGIN_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
 
             var response = await _user.changeEmail(changeContactDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
+
 
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ConfirmChange([FromBody] ConfirmChangeReqDTO confirmChangeReqDTO)
         {
+            var apiResponse = new APIResponse();
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
             var jsonToken = handler.ReadToken(token);
@@ -502,22 +508,22 @@ namespace Edutronix.Controllers.User
 
             if (IdFromToken != confirmChangeReqDTO.LOGIN_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid Token / Login ID";
+                apiResponse.statusCode = HttpStatusCode.Unauthorized;
+                return BadRequest(apiResponse);
             }
             Otp otpobj = new Otp();
             var sentOTP = otpobj.Decrypt(confirmChangeReqDTO.OTP_Key);
             var contact = otpobj.Decrypt(confirmChangeReqDTO.Contact_key);
             if (sentOTP != confirmChangeReqDTO.OTP)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Invalid OTP";
-                _response.Messages = "Invalid OTP";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Invalid OTP";
+                apiResponse.Messages = "Invalid OTP";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
             string type = "MOBILE";
             if (contact.Contains('@'))
@@ -529,48 +535,52 @@ namespace Edutronix.Controllers.User
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Message;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Message;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
 
-            return Ok(_response);
-
+            return Ok(apiResponse);
         }
 
 
-        [HttpGet("/download/{fileName}")]
+
+        [HttpGet("/download/{*fileName}")]
         public IActionResult DownloadGLB(string fileName)
         {
+            var baseFolder = Path.Combine(Directory.GetCurrentDirectory(), "Files");
+            var filePath = Path.GetFullPath(Path.Combine(baseFolder, fileName));
 
-            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "Files", fileName);
+            if (!filePath.StartsWith(baseFolder))
+                return BadRequest();
 
             if (!System.IO.File.Exists(filePath))
                 return NotFound();
 
-            var contentType = "application/octet-stream";
-            return PhysicalFile(filePath, contentType, fileName);
+            return PhysicalFile(filePath, "application/octet-stream", Path.GetFileName(filePath));
         }
 
-        [HttpGet("/Android/{fileName}")]
+        [HttpGet("/Android/{*fileName}")]
         public IActionResult Android(string fileName)
         {
+            var baseFolder = Path.Combine(Directory.GetCurrentDirectory(), "Android");
+            var filePath = Path.GetFullPath(Path.Combine(baseFolder, fileName));
 
-            var filePath = Path.Combine(Directory.GetCurrentDirectory(), "Android", fileName);
+            if (!filePath.StartsWith(baseFolder))
+                return BadRequest();
 
             if (!System.IO.File.Exists(filePath))
                 return NotFound();
 
-            var contentType = "application/octet-stream";
-            return PhysicalFile(filePath, contentType, fileName);
+            return PhysicalFile(filePath, "application/octet-stream", Path.GetFileName(filePath));
         }
 
     }

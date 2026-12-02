@@ -12,17 +12,16 @@ namespace Edutronix.Repositry.Classes.Content
     public class Video : IVideo
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public Video(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
 
         public async Task<DataReturn> allVideos()
         {
+            var _data = new DataReturn();
             try
             {
                 var videos = await _db.video_Masters
@@ -63,6 +62,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> videoByCls(int id)
         {
+            var _data = new DataReturn();
             try
             {
                 var video = await _db.video_Masters.Where(v => v.Classes.Any(c => c.CLASS_ID == id))
@@ -101,6 +101,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> videoByStudent(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var video = await (from stud in _db.student_Masters
@@ -141,12 +142,16 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> addVideo(VideoMasterDTO dto)
         {
+            var _data = new DataReturn();
             var uid = Guid.NewGuid().ToString("n");
 
             var VidExt = Path.GetExtension(dto.file.FileName).ToLower().ToString();
-            var VideoPath = "Videos/" + uid + "_" + dto.Title + VidExt;
 
-            var ImagePath = "Images/Video/" + uid + "_" + dto.Title + ".jpg";
+            var safeTitle = FileNameHelper.SafeTitle(dto.Title);
+
+            var VideoPath = "Videos/" + uid + "_" + safeTitle + VidExt;
+
+            var ImagePath = "Images/Video/" + uid + "_" + safeTitle + ".jpg";
 
 
             try
@@ -165,7 +170,9 @@ namespace Edutronix.Repositry.Classes.Content
                         return _data;
                     }
                 }
-                using (var stream = new FileStream(VideoPath, FileMode.Create))
+                var fullVideoPath = Path.Combine(Directory.GetCurrentDirectory(), VideoPath);
+                Directory.CreateDirectory(Path.GetDirectoryName(fullVideoPath));
+                using (var stream = new FileStream(fullVideoPath, FileMode.Create))
                 {
                     await dto.file.CopyToAsync(stream);
                 }
@@ -233,6 +240,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> updtVideo(int id, VideoMasterDTO dto)
         {
+            var _data = new DataReturn();
             try
             {
                 var video = await _db.video_Masters
@@ -265,7 +273,8 @@ namespace Edutronix.Repositry.Classes.Content
 
                 if (dto.Image != null)
                 {
-                    var ImagePath = "Images/Video/" + uid + "_" + video.Title + ".jpg";
+                    var safeTitle = FileNameHelper.SafeTitle(video.Title);
+                    var ImagePath = "Images/Video/" + uid + "_" + safeTitle + ".jpg";
                     if (video.Image != null)
                     {
                         var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), video.Image);
@@ -294,7 +303,8 @@ namespace Edutronix.Repositry.Classes.Content
                 if (dto.file != null)
                 {
                     var VidExt = Path.GetExtension(dto.file.FileName).ToLower().ToString();
-                    var VideoPath = "Videos/" + uid + "_" + video.Title + VidExt;
+                    var safeTitle2 = FileNameHelper.SafeTitle(video.Title);
+                    var VideoPath = "Videos/" + uid + "_" + safeTitle2 + VidExt;
 
                     if (video.Path != null)
                     {
@@ -304,7 +314,9 @@ namespace Edutronix.Repositry.Classes.Content
                             File.Delete(oldVideoPath);
                         }
                     }
-                    using (var stream = new FileStream(VideoPath, FileMode.Create))
+                    var fullVideoPath = Path.Combine(Directory.GetCurrentDirectory(), VideoPath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullVideoPath));
+                    using (var stream = new FileStream(fullVideoPath, FileMode.Create))
                     {
                         await dto.file.CopyToAsync(stream);
                     }
@@ -357,6 +369,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> deleteVideo(int id)
         {
+            var _data = new DataReturn();
             try
             {
                 var video = await _db.video_Masters.FindAsync(id);

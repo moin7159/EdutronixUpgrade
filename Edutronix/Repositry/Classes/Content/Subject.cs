@@ -11,17 +11,16 @@ namespace Edutronix.Repositry.Classes.Content
     public class Subject : ISubject
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public Subject(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
 
         public async Task<DataReturn> allSubjects()
         {
+            var _data = new DataReturn();
             try
             {
                 var subjects = await _db.subject_Masters
@@ -65,6 +64,7 @@ namespace Edutronix.Repositry.Classes.Content
 
         public async Task<DataReturn> subjectByCls(int id)
         {
+            var _data = new DataReturn();
             try
             {
                 var subject = await _db.subject_Masters.Where(v => v.Classes.Any(c => c.CLASS_ID == id))
@@ -105,6 +105,7 @@ namespace Edutronix.Repositry.Classes.Content
 
         public async Task<DataReturn> subjectByStudent(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var subject = await (from stud in _db.student_Masters
@@ -146,12 +147,16 @@ namespace Edutronix.Repositry.Classes.Content
 
         public async Task<DataReturn> addSubject(SubjectMasterDTO dto)
         {
+            var _data = new DataReturn();
             var uid = Guid.NewGuid().ToString("n");
 
             var FileExt = Path.GetExtension(dto.file.FileName).ToLower().ToString();
-            var FilePath = "Subject/" + uid + "_" + dto.SubjectName + FileExt;
 
-            var ImagePath = "Images/Subject/" + uid + "_" + dto.SubjectName + ".jpg";
+            var safeTitle = FileNameHelper.SafeTitle(dto.SubjectName);
+
+            var FilePath = "Subject/" + uid + "_" + safeTitle + FileExt;
+
+            var ImagePath = "Images/Subject/" + uid + "_" + safeTitle + ".jpg";
 
 
             try
@@ -170,7 +175,9 @@ namespace Edutronix.Repositry.Classes.Content
                         return _data;
                     }
                 }
-                using (var stream = new FileStream(FilePath, FileMode.Create))
+                var fullFilePath = Path.Combine(Directory.GetCurrentDirectory(), FilePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(fullFilePath));
+                using (var stream = new FileStream(fullFilePath, FileMode.Create))
                 {
                     await dto.file.CopyToAsync(stream);
                 }
@@ -225,6 +232,7 @@ namespace Edutronix.Repositry.Classes.Content
 
         public async Task<DataReturn> updtSubject(int id, SubjectMasterDTO dto)
         {
+            var _data = new DataReturn();
             try
             {
                 var subject = await _db.subject_Masters
@@ -250,7 +258,9 @@ namespace Edutronix.Repositry.Classes.Content
 
                 if (dto.Image != null)
                 {
-                    var ImagePath = "Images/Subject/" + uid + "_" + subject.SubjectName + ".jpg";
+                    var safeTitle = FileNameHelper.SafeTitle(subject.SubjectName);
+
+                    var ImagePath = "Images/Subject/" + uid + "_" + safeTitle + ".jpg";
                     if (subject.Image != null)
                     {
                         var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), subject.Image);
@@ -278,7 +288,8 @@ namespace Edutronix.Repositry.Classes.Content
                 if (dto.file != null)
                 {
                     var FileExt = Path.GetExtension(dto.file.FileName).ToLower().ToString();
-                    var FilePath = "Subject/" + uid + "_" + subject.SubjectName + FileExt;
+                    var safeTitle2 = FileNameHelper.SafeTitle(subject.SubjectName);
+                    var FilePath = "Subject/" + uid + "_" + safeTitle2 + FileExt;
 
                     if (subject.Path != null)
                     {
@@ -288,7 +299,9 @@ namespace Edutronix.Repositry.Classes.Content
                             File.Delete(oldVideoPath);
                         }
                     }
-                    using (var stream = new FileStream(FilePath, FileMode.Create))
+                    var fullFilePath = Path.Combine(Directory.GetCurrentDirectory(), FilePath);
+                    Directory.CreateDirectory(Path.GetDirectoryName(fullFilePath));
+                    using (var stream = new FileStream(fullFilePath, FileMode.Create))
                     {
                         await dto.file.CopyToAsync(stream);
                     }
@@ -341,6 +354,7 @@ namespace Edutronix.Repositry.Classes.Content
 
         public async Task<DataReturn> deleteSubject(int id)
         {
+            var _data = new DataReturn();
             try
             {
                 var subject = await _db.subject_Masters.FindAsync(id);

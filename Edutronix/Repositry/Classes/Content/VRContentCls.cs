@@ -11,44 +11,47 @@ namespace Edutronix.Repositry.Classes.Content
     public class VRContentCls : IVRContent
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public VRContentCls(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
 
         public async Task<DataReturn> allContent()
         {
+            var _data = new DataReturn();
             try
             {
-                var content = await (from cont in _db.VRContents
-                                     join cls in _db.class_Masters on cont.VRContentId equals cls.CLASS_ID into cont_cls
-                                     from c in cont_cls.DefaultIfEmpty()
-                                     join sub in _db.subject_Masters on cont.VRContentId equals sub.SubjectId into cont_sub
-                                     from s in cont_sub.DefaultIfEmpty()
-                                     join ctype in _db.contentTypeLists on cont.TypeId equals ctype.ContentType_ID into cont_ctype
-                                     from ct in cont_ctype.DefaultIfEmpty()
-                                     select new
-                                     {
-                                         cont.VRContentId,
-                                         cont.Title,
-                                         cont.TestSerise,
-                                         cont.GroupName,
-                                         cont.Description,
-                                         cont.TypeId,
-                                         Type = ct.ContentType,
-                                         Image = "/" + cont.Image,
-                                         Path = "/" + cont.Path,
-                                         Classes = cont.Classes.Select(c => new { c.CLASS_ID, c.ClassName }),
-                                         Subjects = cont.Subjects.Select(s => new { s.SubjectId, s.SubjectName })
-                                     }).ToListAsync();
+                var content = await _db.VRContents.Select(cont => new
+                {
+                    cont.VRContentId,
+                    cont.Title,
+                    cont.TestSerise,
+                    cont.GroupName,
+                    cont.Description,
+                    cont.TypeId,
+                    Type = _db.contentTypeLists.Where(ct => ct.ContentType_ID == cont.TypeId)
+                            .Select(ct => ct.ContentType).FirstOrDefault(),
+                    Image = "/" + cont.Image,
+                    Path = "/" + cont.Path,
+
+                    // EF Core automatically navigates the Many-to-Many relationship here!
+                    Classes = cont.Classes.Select(c => new
+                    {
+                        c.CLASS_ID,
+                        c.ClassName
+                    }).ToList(),
+
+                    Subjects = cont.Subjects.Select(s => new
+                    {
+                        s.SubjectId,
+                        s.SubjectName
+                    }).ToList()
+                }).ToListAsync();
 
 
-
-                if (content == null)
+                if (content == null || !content.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Content Not Found";
@@ -71,11 +74,11 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> contentByCls(int id)
         {
+            var _data = new DataReturn();
             try
             {
 
                 var content = await _db.VRContents.Include(v => v.Classes)
-                                .Include(v => v.Subjects)
                                 .Where(cont => cont.Classes.Any(cl => cl.CLASS_ID == id))
                                 .Select(cont => new
                                 {
@@ -109,7 +112,7 @@ namespace Edutronix.Repositry.Classes.Content
                                 .ToListAsync();
 
 
-                if (content == null)
+                if (content == null || !content.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Content Not Found";
@@ -132,15 +135,14 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> contentByStudent(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var content = await (
                     from stud in _db.student_Masters
-
                     where stud.LOGIN_ID == id
 
                     from cont in _db.VRContents
-
                     where cont.Classes.Any(cls => cls.CLASS_ID == stud.CLASS_ID)
 
                     select new
@@ -150,7 +152,8 @@ namespace Edutronix.Repositry.Classes.Content
                         cont.GroupName,
                         cont.Description,
                         cont.TypeId,
-
+                        Type = _db.contentTypeLists.Where(ct => ct.ContentType_ID == cont.TypeId)
+                                .Select(ct => ct.ContentType).FirstOrDefault(),
                         Image = "/" + cont.Image,
                         Path = "/" + cont.Path,
 
@@ -158,17 +161,17 @@ namespace Edutronix.Repositry.Classes.Content
                         {
                             c.CLASS_ID,
                             c.ClassName
-                        }),
+                        }).ToList(),
 
                         Subjects = cont.Subjects.Select(s => new
                         {
                             s.SubjectId,
                             s.SubjectName
-                        })
+                        }).ToList()
                     }
                 ).ToListAsync();
 
-                if (!content.Any())
+                if (content == null || !content.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Content Not Found";
@@ -194,6 +197,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> addContent(VRContentDTO dto)
         {
+            var _data = new DataReturn();
             var fileType = await _db.contentTypeLists.Where(ct => ct.ContentType_ID == dto.TypeId).FirstOrDefaultAsync();
 
             if (fileType == null)
@@ -213,7 +217,9 @@ namespace Edutronix.Repositry.Classes.Content
             }
 
             var uid = Guid.NewGuid().ToString("n");
-            var ImagePath = "Images/Video/" + uid + "_" + dto.Title + ".jpg";
+            var safeTitle = FileNameHelper.SafeTitle(dto.Title);
+
+            var ImagePath = "Images/Video/" + uid + "_" + safeTitle + ".jpg";
 
             try
             {
@@ -277,6 +283,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> updtContent(int id, VRContentDTO dto)
         {
+            var _data = new DataReturn();
             try
             {
                 var vrContent = await _db.VRContents
@@ -309,7 +316,8 @@ namespace Edutronix.Repositry.Classes.Content
 
                 if (dto.Image != null)
                 {
-                    var ImagePath = "Images/Video/" + uid + "_" + vrContent.Title + ".jpg";
+                    var safeTitle = FileNameHelper.SafeTitle(vrContent.Title);
+                    var ImagePath = "Images/Video/" + uid + "_" + safeTitle + ".jpg";
                     if (vrContent.Image != null)
                     {
                         var oldImagePath = Path.Combine(Directory.GetCurrentDirectory(), vrContent.Image);
@@ -371,6 +379,7 @@ namespace Edutronix.Repositry.Classes.Content
         }
         public async Task<DataReturn> deleteContent(int id)
         {
+            var _data = new DataReturn();
             try
             {
                 var vrContent = await _db.VRContents.FindAsync(id);

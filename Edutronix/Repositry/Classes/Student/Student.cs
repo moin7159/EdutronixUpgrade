@@ -12,17 +12,16 @@ namespace Edutronix.Repositry.Classes.Student
     public class Student : IStudent
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public Student(ApplicationDbContext db)
         {
             _db = db;
-            _data = new();
         }
 
         public async Task<DataReturn> singleStudent(Guid id)
         {
+            var _data = new DataReturn();
             var response = await _db.student_Masters.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
 
             if (response == null)
@@ -41,6 +40,7 @@ namespace Edutronix.Repositry.Classes.Student
 
         public async Task<DataReturn> updateClass(string loginid, int classid)
         {
+            var _data = new DataReturn();
             try
             {
                 Guid LoginID = Guid.Parse(loginid);
@@ -92,6 +92,7 @@ namespace Edutronix.Repositry.Classes.Student
 
         public async Task<DataReturn> updateStudent(StudentUpdateDTO student)
         {
+            var _data = new DataReturn();
             try
             {
                 var studentFromDb = await _db.student_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == student.LOGIN_ID);
@@ -147,6 +148,7 @@ namespace Edutronix.Repositry.Classes.Student
 
         public async Task<DataReturn> studentProfile(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var studentProfile = await (from stud in _db.student_Masters
@@ -231,6 +233,7 @@ namespace Edutronix.Repositry.Classes.Student
 
         public async Task<DataReturn> photoUpload(Guid id, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
                 var StudfromDB = await _db.student_Masters.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
@@ -294,6 +297,7 @@ namespace Edutronix.Repositry.Classes.Student
 
         public async Task<DataReturn> classByStudent(Guid loginid)
         {
+            var _data = new DataReturn();
             try
             {
                 var myclass = await (from stud in _db.student_Masters
@@ -330,6 +334,7 @@ namespace Edutronix.Repositry.Classes.Student
         }
         public async Task<DataReturn> demoRequest(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var result = await (from stud in _db.student_Masters
@@ -393,7 +398,7 @@ namespace Edutronix.Repositry.Classes.Student
                    "<br/>School: " + result.school.SchoolName +
                    "<br/><br/><br/><br/>Regards,<br/>" + result.school.SchoolName;
                 string mailids = result.login.EMAIL + "," + result.loginSch.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
                 string endDate = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow.AddDays(2), INDIAN_ZONE).ToString("dd/M/yyyy");
 

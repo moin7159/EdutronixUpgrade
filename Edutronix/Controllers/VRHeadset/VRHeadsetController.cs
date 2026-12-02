@@ -12,56 +12,54 @@ namespace Edutronix.Controllers.VRHeadset
     public class VRHeadsetController : ControllerBase
     {
         private readonly IVr _vr;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public VRHeadsetController(IVr vr)
         {
             _vr = vr;
-            _response = new();
-            _data = new();
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> GetToken([FromBody] VRLoginReqDTO vRLoginReqDTO)
         {
+            var apiResponse = new APIResponse();
             vRLoginReqDTO.RequestIp = HttpContext.Connection.RemoteIpAddress?.ToString();
             var loginResponse = await _vr.Vrlogin(vRLoginReqDTO);
             if (loginResponse == null)
             {
-                _response.IsSuccess = false;
-                _response.Result = "Username or Password Incorrect";
-                _response.Messages = "Username or Password Incorrect";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = "Username or Password Incorrect";
+                apiResponse.Messages = "Username or Password Incorrect";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
 
             }
 
-            _response.IsSuccess = true;
-            _response.Result = loginResponse;
-            _response.Messages = "Login Success.";
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = loginResponse.Result;
+            apiResponse.Messages = "Login Success.";
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AddUID([FromBody] VRAddUIDReqDTO vRAddUIDReqDTO)
         {
+            var apiResponse = new APIResponse();
             var response = await _vr.addUID(vRAddUIDReqDTO);
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
     }
 }

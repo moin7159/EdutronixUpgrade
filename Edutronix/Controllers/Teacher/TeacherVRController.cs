@@ -1,6 +1,5 @@
 ﻿using DataModel.DTO.Request.VR;
 using DataModel.DTO.Response;
-using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Teacher;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -16,18 +15,71 @@ namespace Edutronix.Controllers.Teacher
     public class TeacherVRController : ControllerBase
     {
         private readonly ITeacherVR _teacherVR;
-        protected APIResponse _response;
-        protected DataReturn _data;
+        //protected DataReturn _data;
 
         public TeacherVRController(ITeacherVR teacher)
         {
             _teacherVR = teacher;
-            this._response = new();
-            this._data = new();
+            //this._data = new();
         }
 
         [HttpPost]
         public async Task<ActionResult<APIResponse>> VrList([FromBody] Guid id)
+        {
+            var claimValue = User.FindFirst("LOGIN_ID")?.Value;
+
+            //string token = await HttpContext.GetTokenAsync("access_token");
+            //var handler = new JwtSecurityTokenHandler();
+            //var jsonToken = handler.ReadToken(token);
+            //var tokenS = jsonToken as JwtSecurityToken;
+            //Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            if (string.IsNullOrEmpty(claimValue) || !Guid.TryParse(claimValue, out Guid loginId) || loginId != id)
+            {
+                return Unauthorized(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
+
+            }
+
+            if (!await _teacherVR.vrMode(id))
+            {
+                return Unauthorized(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "VR mode disabled.",
+                    statusCode = HttpStatusCode.BadRequest
+                });
+
+            }
+            var response = await _teacherVR.vrList(id);
+
+            if (!response.IsSuccess)
+            {
+                return Unauthorized(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
+            }
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
+
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> GroupHistory([FromBody] Guid id)
         {
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
@@ -37,40 +89,36 @@ namespace Edutronix.Controllers.Teacher
 
             if (LoginId != id)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
             }
-
-            if (!await _teacherVR.vrMode(id))
-            {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "VR mode disabled.";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
-            }
-            var response = await _teacherVR.vrList(id);
+            var response = await _teacherVR.groupHistory(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
-
         [HttpPost]
-        public async Task<ActionResult<APIResponse>> CreateGroup([FromBody] VRCreateGrpReqDTO dto)
+        public async Task<ActionResult<APIResponse>> HistoryByGroup([FromBody] int groupId)
         {
             string token = await HttpContext.GetTokenAsync("access_token");
             var handler = new JwtSecurityTokenHandler();
@@ -78,38 +126,106 @@ namespace Edutronix.Controllers.Teacher
             var tokenS = jsonToken as JwtSecurityToken;
             Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
 
+            var response = await _teacherVR.historyByGroup(groupId, LoginId);
+
+            if (!response.IsSuccess)
+            {
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
+            }
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> HistoryByStudent([FromBody] Guid studentId)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            var response = await _teacherVR.historyByStudent(studentId, LoginId);
+
+            if (!response.IsSuccess)
+            {
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
+            }
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> CreateGroup([FromBody] VRCreateGrpReqDTO dto)
+        {
+            //string token = await HttpContext.GetTokenAsync("access_token");
+            //var handler = new JwtSecurityTokenHandler();
+            //var jsonToken = handler.ReadToken(token);
+            //var tokenS = jsonToken as JwtSecurityToken;
+            //Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            var LoginId = Guid.Parse(User.FindFirst("LOGIN_ID")?.Value);
+
             if (LoginId != dto.TEACHER_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
             }
 
             if (!await _teacherVR.vrMode(dto.TEACHER_ID))
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "VR mode disabled.";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "VR mode disabled.",
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
             var response = await _teacherVR.createGroup(dto);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
 
         [HttpPost]
@@ -123,27 +239,33 @@ namespace Edutronix.Controllers.Teacher
 
             if (LoginId != id)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
             }
             var response = await _teacherVR.listGroup(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
 
         [HttpPost]
@@ -157,27 +279,33 @@ namespace Edutronix.Controllers.Teacher
 
             if (LoginId != vrAssignReqDTO.TEACHER_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
             }
             var response = await _teacherVR.vrAssign(vrAssignReqDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ContentAssign([FromBody] ContAssignReqDTO contAssignReqDTO)
@@ -190,27 +318,33 @@ namespace Edutronix.Controllers.Teacher
 
             if (LoginId != contAssignReqDTO.TEACHER_ID)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid Token / Login ID";
-                _response.statusCode = HttpStatusCode.Unauthorized;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = null,
+                    Messages = "Invalid Token / Login ID",
+                    statusCode = HttpStatusCode.Unauthorized
+                });
             }
             var response = await _teacherVR.contAssign(contAssignReqDTO);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
         [HttpPost]
         public async Task<ActionResult<APIResponse>> StartSession([FromBody] int groupId)
@@ -225,20 +359,79 @@ namespace Edutronix.Controllers.Teacher
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
             }
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
+        }
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> EndSession([FromBody] int groupId)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+
+            var response = await _teacherVR.endSession(groupId, LoginId);
+
+            if (!response.IsSuccess)
+            {
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
+            }
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
         }
 
-
+        [HttpPost]
+        public async Task<ActionResult<APIResponse>> RemoveGroup([FromBody] int groupId)
+        {
+            string token = await HttpContext.GetTokenAsync("access_token");
+            var handler = new JwtSecurityTokenHandler();
+            var jsonToken = handler.ReadToken(token);
+            var tokenS = jsonToken as JwtSecurityToken;
+            Guid LoginId = Guid.Parse(tokenS.Claims.First(claim => claim.Type == "LOGIN_ID").Value);
+            var response = await _teacherVR.removeGroup(groupId, LoginId);
+            if (!response.IsSuccess)
+            {
+                return BadRequest(new APIResponse
+                {
+                    IsSuccess = false,
+                    Result = response.Result,
+                    Messages = response.Message,
+                    statusCode = HttpStatusCode.BadRequest
+                });
+            }
+            return Ok(new APIResponse
+            {
+                IsSuccess = true,
+                Result = response.Result,
+                Messages = response.Message,
+                statusCode = HttpStatusCode.OK
+            });
+        }
 
 
 

@@ -14,16 +14,15 @@ namespace Edutronix.Repositry.Classes.School
     public class SchoolStudent : ISchoolStudent
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public SchoolStudent(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
         public async Task<DataReturn> studentList(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var studList = await (from stud in _db.student_Masters
@@ -71,6 +70,7 @@ namespace Edutronix.Repositry.Classes.School
 
         public async Task<DataReturn> studentListByClass(int classid, Guid LoginId)
         {
+            var _data = new DataReturn();
             try
             {
                 var studList = await (from stud in _db.student_Masters
@@ -93,7 +93,7 @@ namespace Edutronix.Repositry.Classes.School
                                           Photo = "/" + stud.Photo,
                                       }).OrderBy(m => m.USER_ID).ToListAsync();
 
-                if (studList == null)
+                if (studList == null || !studList.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Student Not Found";
@@ -117,6 +117,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> studentListByStatus(string status, Guid LoginId)
         {
+            var _data = new DataReturn();
             try
             {
                 var studList = await (from stud in _db.student_Masters
@@ -139,7 +140,7 @@ namespace Edutronix.Repositry.Classes.School
                                           Photo = "/" + stud.Photo,
                                       }).OrderBy(m => m.USER_ID).ToListAsync();
 
-                if (studList == null)
+                if (studList == null || !studList.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Student Not Found";
@@ -163,11 +164,10 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> addStudent(Guid LoginId, AddStudentDTO addStudentDTO)
         {
+            var _data = new DataReturn();
             try
             {
-                var user = _db.user_Logins.FirstOrDefault(m => m.EMAIL.ToLower() == addStudentDTO.Email.ToLower() || m.CONTACT.ToLower() == addStudentDTO.Contact.ToLower());
-                var school = await _db.school_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LoginId);
-                var schoollogin = await _db.user_Logins.FirstOrDefaultAsync(m => m.LOGIN_ID == LoginId);
+                var user = await _db.user_Logins.FirstOrDefaultAsync(m => m.EMAIL.ToLower() == addStudentDTO.Email.ToLower() || m.CONTACT.ToLower() == addStudentDTO.Contact.ToLower());
 
                 if (user != null)
                 {
@@ -176,8 +176,10 @@ namespace Edutronix.Repositry.Classes.School
                     _data.Result = null;
                     return _data;
                 }
+                var school = await _db.school_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LoginId);
+                var schoollogin = await _db.user_Logins.FirstOrDefaultAsync(m => m.LOGIN_ID == LoginId);
 
-                int _user_count = _db.user_Logins.Count(m => m.ROLE == "STUDENT") + 11;
+                int _user_count = await _db.user_Logins.CountAsync(m => m.ROLE == "STUDENT") + 11;
                 var user_id = school.SCHOOL_CODE + "_S_" + _user_count.ToString();
 
                 Guid guid = Guid.NewGuid();
@@ -207,13 +209,13 @@ namespace Edutronix.Repositry.Classes.School
 
                 await _db.user_Logins.AddAsync(login);
                 await _db.student_Masters.AddAsync(student);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
 
                 Otp mail = new Otp();
                 string subject = "User Registred with " + login.EMAIL + " on Smart Education App";
                 string mailBody = "Dear User<br/><br/>You are Registred on Smart Education App for:<br/>Email: " + login.EMAIL + "<br/>Contact: " + login.CONTACT + "<br/> You can Login using your registered Email ID/Contact No. Using Password: " + login.PASSWORD + "<br/>School: " + school.SchoolName + "<br/>Unique ID: " + login.USER_ID + "<br/>Status: " + login.STATUS + "<br/><br/>Kindly verify account with OTP and change default password upon first login<br/><br/>";
                 string mailids = login.EMAIL + "," + schoollogin.EMAIL + ",moin.deshmukh1@gmail.com";
-                mail.sendmail(mailids, subject, mailBody);
+                await mail.SendMailAsync(mailids, subject, mailBody);
 
 
                 _data.IsSuccess = true;
@@ -231,6 +233,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> studentProfile(Guid studId, Guid schoolId)
         {
+            var _data = new DataReturn();
             try
             {
                 var studentProfile = await (from school in _db.school_Masters
@@ -284,6 +287,7 @@ namespace Edutronix.Repositry.Classes.School
                     _data.Result = null;
                     return _data;
                 }
+
                 DateTime mydob = DateTime.Now;
 
                 try
@@ -317,13 +321,14 @@ namespace Edutronix.Repositry.Classes.School
 
         public async Task<DataReturn> updateStudent(Guid schoolId, StudentUpdateDTO student)
         {
+            var _data = new DataReturn();
             try
             {
-                var studentFromDb = (from sch in _db.school_Masters
-                                     where sch.LOGIN_ID == schoolId
-                                     from s in _db.student_Masters
-                                     where s.LOGIN_ID == student.LOGIN_ID && s.SCHOOL_ID == sch.SCHOOL_ID
-                                     select s).FirstOrDefault();
+                var studentFromDb = await (from sch in _db.school_Masters
+                                           where sch.LOGIN_ID == schoolId
+                                           from s in _db.student_Masters
+                                           where s.LOGIN_ID == student.LOGIN_ID && s.SCHOOL_ID == sch.SCHOOL_ID
+                                           select s).FirstOrDefaultAsync();
 
                 //var studentFromDb = await _db.student_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == student.LOGIN_ID);
                 if (studentFromDb == null)
@@ -359,7 +364,7 @@ namespace Edutronix.Repositry.Classes.School
                 studentFromDb.Weight = student.Weight ?? studentFromDb.Weight;
                 studentFromDb.Remarks = student.Remarks ?? studentFromDb.Remarks;
 
-                _db.Entry(studentFromDb).State = EntityState.Modified;
+                //_db.Entry(studentFromDb).State = EntityState.Modified;
                 await _db.SaveChangesAsync();
 
                 _data.IsSuccess = true;
@@ -377,13 +382,14 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> updateClass(Guid schoolId, UpdateClassDTO updateClassDTO)
         {
+            var _data = new DataReturn();
             try
             {
-                var studentFromDb = (from sch in _db.school_Masters
-                                     where sch.LOGIN_ID == schoolId
-                                     from s in _db.student_Masters
-                                     where s.LOGIN_ID == updateClassDTO.Student_LoginId && s.SCHOOL_ID == sch.SCHOOL_ID
-                                     select s).FirstOrDefault();
+                var studentFromDb = await (from sch in _db.school_Masters
+                                           where sch.LOGIN_ID == schoolId
+                                           from s in _db.student_Masters
+                                           where s.LOGIN_ID == updateClassDTO.Student_LoginId && s.SCHOOL_ID == sch.SCHOOL_ID
+                                           select s).FirstOrDefaultAsync();
                 if (studentFromDb == null)
                 {
                     _data.IsSuccess = false;
@@ -429,13 +435,14 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> studentPhotoUpload(Guid schoolId, Guid studentLoginId, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
-                var studentFromDb = (from sch in _db.school_Masters
-                                     where sch.LOGIN_ID == schoolId
-                                     from s in _db.student_Masters
-                                     where s.LOGIN_ID == studentLoginId && s.SCHOOL_ID == sch.SCHOOL_ID
-                                     select s).FirstOrDefault();
+                var studentFromDb = await (from sch in _db.school_Masters
+                                           where sch.LOGIN_ID == schoolId
+                                           from s in _db.student_Masters
+                                           where s.LOGIN_ID == studentLoginId && s.SCHOOL_ID == sch.SCHOOL_ID
+                                           select s).FirstOrDefaultAsync();
 
 
                 if (studentFromDb == null)
@@ -459,7 +466,7 @@ namespace Edutronix.Repositry.Classes.School
 
                 using (var ms = new MemoryStream())
                 {
-                    file.CopyTo(ms);
+                    await file.CopyToAsync(ms);
                     var fileBytes = ms.ToArray();
                     MyImage mi = new MyImage();
                     if (mi.Compressimage(ServerPath, "", fileBytes))
@@ -495,6 +502,7 @@ namespace Edutronix.Repositry.Classes.School
 
         public async Task<DataReturn> studentActivationReq(Guid LoginId, StudentActivationReqDTO studentActivationReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var studentFromDB = await
@@ -542,6 +550,7 @@ namespace Edutronix.Repositry.Classes.School
                 if (sessionFromDb == null)
                 {
                     sessionFromDb = new Sessions_Master();
+                    _db.sessions_Masters.Add(sessionFromDb);
                 }
 
                 sessionFromDb.LOGIN_ID = studentFromDB.LOGIN_ID;
@@ -553,26 +562,26 @@ namespace Edutronix.Repositry.Classes.School
                 sessionFromDb.AdmissionDate = studentActivationReqDTO.AdmissionDate;
                 sessionFromDb.EndDate = calculation.SessionEnd(DateTime.Now);
 
-                if (sessionFromDb.SESSIONS_ID != 0)
-                {
-                    _db.sessions_Masters.Attach(sessionFromDb);
-                    _db.Entry(sessionFromDb).State = EntityState.Modified;
-                }
-                else
-                {
-                    _db.sessions_Masters.Add(sessionFromDb);
-                }
+                //if (sessionFromDb.SESSIONS_ID != 0)
+                //{
+                //    _db.sessions_Masters.Attach(sessionFromDb);
+                //    _db.Entry(sessionFromDb).State = EntityState.Modified;
+                //}
+                //else
+                //{
+                //    _db.sessions_Masters.Add(sessionFromDb);
+                //}
                 await _db.SaveChangesAsync();
 
                 studentFromDB.SESSION_ID = sessionFromDb.SESSIONS_ID;
                 studentFromDB.AdmissionDate = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("dd/M/yyyy");
                 studentFromDB.Status = "REQUEST";
 
-                _db.student_Masters.Attach(studentFromDB);
-                _db.Entry(studentFromDB).Property(x => x.DIVISION_ID).IsModified = true;
-                _db.Entry(studentFromDB).Property(x => x.SESSION_ID).IsModified = true;
-                _db.Entry(studentFromDB).Property(x => x.AdmissionDate).IsModified = true;
-                _db.Entry(studentFromDB).Property(x => x.Status).IsModified = true;
+                //_db.student_Masters.Attach(studentFromDB);
+                //_db.Entry(studentFromDB).Property(x => x.DIVISION_ID).IsModified = true;
+                //_db.Entry(studentFromDB).Property(x => x.SESSION_ID).IsModified = true;
+                //_db.Entry(studentFromDB).Property(x => x.AdmissionDate).IsModified = true;
+                //_db.Entry(studentFromDB).Property(x => x.Status).IsModified = true;
 
                 StudentActivationRequest studActReq = new StudentActivationRequest();
 

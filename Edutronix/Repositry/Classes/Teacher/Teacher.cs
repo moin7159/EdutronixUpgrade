@@ -13,15 +13,14 @@ namespace Edutronix.Repositry.Classes.Teacher
     public class Teacher : ITeacher
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         public Teacher(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
         public async Task<DataReturn> singleTeacher(Guid id)
         {
+            var _data = new DataReturn();
             var response = await _db.teacher_Masters.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
 
             if (response == null)
@@ -39,6 +38,7 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> teacherProfile(Guid Id)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherProfile = await (from teach in _db.teacher_Masters.Include(m => m.Classes)
@@ -103,6 +103,7 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> updateTeacher(TeacherUpdateDTO teacherUpdateDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = (from t in _db.teacher_Masters
@@ -152,6 +153,7 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> teacherPhotoUpload(Guid teacherLoginId, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherFromDb = (from t in _db.teacher_Masters
@@ -216,6 +218,7 @@ namespace Edutronix.Repositry.Classes.Teacher
 
         public async Task<DataReturn> classByTeacher(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var myclass = await (from teach in _db.teacher_Masters.Include(m => m.Classes)

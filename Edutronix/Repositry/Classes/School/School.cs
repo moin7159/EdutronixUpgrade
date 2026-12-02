@@ -3,25 +3,26 @@ using DataModel.DTO.Request.School;
 using DataModel.DTO.Response.School;
 using DataModel.DTO.Response.Student;
 using DataModel.Model.User;
+using Edutronix.Helper;
 using Edutronix.Repositry.Interface.School;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace Edutronix.Repositry.Classes.School
 {
     public class School : ISchool
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public School(ApplicationDbContext db)
         {
             _db = db;
-            this._data = new();
         }
 
         public async Task<DataReturn> schoolProfile(Guid LoginId)
         {
+            var _data = new DataReturn();
             try
             {
                 var Profile = await (from school in _db.school_Masters
@@ -67,6 +68,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> updateSchool(UpdateSchoolDTO updateSchoolDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var schoolFromDb = await _db.school_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == updateSchoolDTO.LOGIN_ID);
@@ -107,6 +109,7 @@ namespace Edutronix.Repositry.Classes.School
         }
         public async Task<DataReturn> classList(Guid loginid)
         {
+            var _data = new DataReturn();
             try
             {
                 var myclass = await (from school in _db.school_Masters
@@ -119,7 +122,7 @@ namespace Edutronix.Repositry.Classes.School
                                          ClassName = c.ClassName,
                                      }).ToListAsync();
 
-                if (myclass == null)
+                if (myclass == null || !myclass.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Classes Not Found";

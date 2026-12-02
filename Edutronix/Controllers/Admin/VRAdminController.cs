@@ -11,14 +11,10 @@ namespace Edutronix.Controllers.Admin
     public class VRAdminController : ControllerBase
     {
         private readonly IVRAdmin _VRadmin;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public VRAdminController(IVRAdmin VRadmin)
         {
             _VRadmin = VRadmin;
-            _response = new();
-            _data = new();
         }
     }
 }

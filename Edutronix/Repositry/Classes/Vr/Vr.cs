@@ -2,6 +2,7 @@
 using DataModel.DTO.Request.VR;
 using DataModel.DTO.Response.VR;
 using DataModel.Model.User;
+using Edutronix.Helper;
 using Edutronix.Repositry.Interface.Vr;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -15,18 +16,17 @@ namespace Edutronix.Repositry.Classes.Vr
     {
         private readonly ApplicationDbContext _db;
         private string secretKey;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public Vr(ApplicationDbContext db, IConfiguration configuration)
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
-            this._data = new();
         }
 
         public async Task<DataReturn> Vrlogin(VRLoginReqDTO vRLoginReqDTO)
         {
+            var _data = new DataReturn();
 
             try
             {
@@ -114,6 +114,7 @@ namespace Edutronix.Repositry.Classes.Vr
 
         public async Task<DataReturn> addUID(VRAddUIDReqDTO vRAddUIDReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 Guid uniqueId = Guid.Parse(vRAddUIDReqDTO.UniqueId);

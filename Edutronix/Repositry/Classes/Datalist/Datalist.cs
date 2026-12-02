@@ -8,17 +8,16 @@ namespace Edutronix.Repositry.Classes.Datalist
     public class Datalist : IDatalist
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
         public Datalist(ApplicationDbContext db)
         {
             _db = db;
-            _data = new();
         }
         public async Task<DataReturn> stateList()
         {
+            var _data = new DataReturn();
             try
             {
-                var stateFromDb = await _db.stateLists.OrderBy(m => m.StateName).ToListAsync();
+                var stateFromDb = await _db.stateLists.AsNoTracking().OrderBy(m => m.StateName).ToListAsync();
 
                 _data.IsSuccess = true;
                 _data.Message = "State / UT List.";
@@ -36,6 +35,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> countryList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.nationLists.OrderBy(m => m.NATION_ID).ToListAsync();
@@ -56,6 +56,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> castList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.castCategoryLists.OrderBy(m => m.CAST_ID).ToListAsync();
@@ -76,6 +77,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> genderList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.genderLists.OrderBy(m => m.GENDER_ID).ToListAsync();
@@ -96,6 +98,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> governmentIDList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.govtIDLists.OrderBy(m => m.GOVT_ID).ToListAsync();
@@ -116,6 +119,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> bloodGroupIDList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.bloodGroupLists.OrderBy(m => m.BG_ID).ToListAsync();
@@ -136,6 +140,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> occupationsList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.occupationLists.OrderBy(m => m.OCCUOATION_ID).ToListAsync();
@@ -156,6 +161,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> professionList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.professionLists.OrderBy(m => m.Profession).ToListAsync();
@@ -176,6 +182,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> qualificationList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.qualificationLists.OrderBy(m => m.QUALI_ID).ToListAsync();
@@ -196,6 +203,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> religionList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.religionLists.OrderBy(m => m.RELIGION_ID).ToListAsync();
@@ -216,6 +224,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> contentTypeList()
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.contentTypeLists.OrderBy(m => m.ContentType_ID).ToListAsync();
@@ -236,6 +245,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> statusList(int level)
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.statusLists.Where(m => m.Level >= level).OrderBy(m => m.STATUS_ID).ToListAsync();
@@ -256,6 +266,7 @@ namespace Edutronix.Repositry.Classes.Datalist
         }
         public async Task<DataReturn> designationList(int level)
         {
+            var _data = new DataReturn();
             try
             {
                 var stateFromDb = await _db.designationLists.Where(m => m.Level >= level).OrderBy(m => m.DESIGNATION_ID).ToListAsync();

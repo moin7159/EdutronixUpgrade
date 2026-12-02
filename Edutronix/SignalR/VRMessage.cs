@@ -1,5 +1,6 @@
 ﻿using DataAccess.MSSQL_Data;
 using DataModel.Model.User;
+using Edutronix.Helper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
@@ -12,8 +13,7 @@ namespace Edutronix.SignalR
     {
         private readonly ApplicationDbContext _db;
         private string secretKey;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         string date = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("dd/M/yyyy");
         string time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("hh:mm tt");
         protected SignalrMessage _message;
@@ -22,7 +22,6 @@ namespace Edutronix.SignalR
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
-            _data = new();
             _message = new();
         }
 

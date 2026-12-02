@@ -13,135 +13,136 @@ namespace Edutronix.Controllers.Content
     public class VRContentController : ControllerBase
     {
         private readonly IVRContent _vrContent;
-        protected APIResponse _response;
-        protected DataReturn _data;
 
         public VRContentController(IVRContent vrContent)
         {
             _vrContent = vrContent;
-            this._response = new();
-            this._data = new();
         }
 
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AllContent()
         {
+            var apiResponse = new APIResponse();
             var response = await _vrContent.allContent();
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ContentByCls([FromBody] int id)
         {
+            var apiResponse = new APIResponse();
             var response = await _vrContent.contentByCls(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> ContentByStudent([FromBody] Guid id)
         {
+            var apiResponse = new APIResponse();
             var response = await _vrContent.contentByStudent(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> AddContent(VRContentDTO dto)
         {
+            var apiResponse = new APIResponse();
             if (dto.Image == null || dto.Image.Length == 0)
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Null / Invalid File";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Null / Invalid File";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var ImageExt = Path.GetExtension(dto.Image.FileName).ToLower().ToString();
 
             if (ImageExt != ".jpg" && ImageExt != ".jpeg" && ImageExt != ".png")
             {
-                _response.IsSuccess = false;
-                _response.Result = null;
-                _response.Messages = "Invalid image format. must be jpg/jpeg/png";
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = null;
+                apiResponse.Messages = "Invalid image format. must be jpg/jpeg/png";
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
             var response = await _vrContent.addContent(dto);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> UpdtContent(int id, VRContentDTO dto)
         {
+            var apiResponse = new APIResponse();
             if (dto.Image != null)
             {
                 var ImageExt = Path.GetExtension(dto.Image.FileName).ToLower().ToString();
 
                 if (ImageExt != ".jpg" && ImageExt != ".jpeg" && ImageExt != ".png")
                 {
-                    _response.IsSuccess = false;
-                    _response.Result = null;
-                    _response.Messages = "Invalid image format. must be jpg/jpeg/png";
-                    _response.statusCode = HttpStatusCode.BadRequest;
-                    return BadRequest(_response);
+                    apiResponse.IsSuccess = false;
+                    apiResponse.Result = null;
+                    apiResponse.Messages = "Invalid image format. must be jpg/jpeg/png";
+                    apiResponse.statusCode = HttpStatusCode.BadRequest;
+                    return BadRequest(apiResponse);
                 }
             }
 
@@ -149,39 +150,40 @@ namespace Edutronix.Controllers.Content
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
         [Authorize(Roles = "ADMIN")]
         [HttpPost]
         public async Task<ActionResult<APIResponse>> DeleteContent(int id)
         {
+            var apiResponse = new APIResponse();
             var response = await _vrContent.deleteContent(id);
 
             if (!response.IsSuccess)
             {
-                _response.IsSuccess = false;
-                _response.Result = response.Result;
-                _response.Messages = response.Message;
-                _response.statusCode = HttpStatusCode.BadRequest;
-                return BadRequest(_response);
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
             }
 
-            _response.IsSuccess = true;
-            _response.Result = response.Result;
-            _response.Messages = response.Message;
-            _response.statusCode = HttpStatusCode.OK;
-            return Ok(_response);
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
         }
     }
 }

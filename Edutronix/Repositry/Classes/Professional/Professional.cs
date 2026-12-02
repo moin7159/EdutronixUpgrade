@@ -12,17 +12,16 @@ namespace Edutronix.Repositry.Classes.Professional
     public class Professional : IProfessional
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
         public Professional(ApplicationDbContext db)
         {
             _db = db;
-            _data = new();
         }
 
         public async Task<DataReturn> singleProfessional(Guid id)
         {
+            var _data = new DataReturn();
             var response = await _db.professional_Masters.Where(m => m.LOGIN_ID == id).FirstOrDefaultAsync();
 
             if (response == null)
@@ -41,6 +40,7 @@ namespace Edutronix.Repositry.Classes.Professional
 
         public async Task<DataReturn> professionalProfile(Guid Id)
         {
+            var _data = new DataReturn();
             try
             {
                 var teacherProfile = await (from prof in _db.professional_Masters
@@ -100,6 +100,7 @@ namespace Edutronix.Repositry.Classes.Professional
 
         public async Task<DataReturn> updateProfessional(ProfessionalUpdateDTO professionalUpdateDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var profFromDb = (from p in _db.professional_Masters
@@ -148,6 +149,7 @@ namespace Edutronix.Repositry.Classes.Professional
 
         public async Task<DataReturn> professionalPhotoUpload(Guid professionalLoginId, IFormFile file)
         {
+            var _data = new DataReturn();
             try
             {
                 var profFromDb = (from p in _db.professional_Masters
@@ -212,6 +214,7 @@ namespace Edutronix.Repositry.Classes.Professional
 
         public async Task<DataReturn> professionalList(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var profList = await (from prof in _db.professional_Masters
@@ -257,6 +260,7 @@ namespace Edutronix.Repositry.Classes.Professional
 
         public async Task<DataReturn> profListByProfession(string profession)
         {
+            var _data = new DataReturn();
             try
             {
                 var profList = await (from prof in _db.professional_Masters

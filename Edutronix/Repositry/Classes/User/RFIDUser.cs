@@ -4,6 +4,7 @@ using DataModel.DTO.Request.User;
 using DataModel.DTO.Response.Admin;
 using DataModel.Model.RFID;
 using DataModel.Model.User;
+using Edutronix.Helper;
 using Edutronix.Repositry.Interface.User;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -17,18 +18,17 @@ namespace Edutronix.Repositry.Classes.User
     {
         private readonly ApplicationDbContext _db;
         private string secretKey;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         private const int DuplicateSecondsThreshold = 60;
         public RFIDUser(ApplicationDbContext db, IConfiguration configuration)
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
-            _data = new();
         }
 
         public async Task<DataReturn> rfidSend(SendRFIDReqDTO sendRFIDReqDTO)
         {
+            var _data = new DataReturn();
             var scanTime = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE);
 
 
@@ -256,6 +256,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> addRFID(Guid LoginId, AddRFIDReqDTO addRFIDReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var user = await _db.user_Logins.Where(m => m.LOGIN_ID == addRFIDReqDTO.LOGIN_ID).FirstOrDefaultAsync();
@@ -305,6 +306,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> rfidLogin(RFIDLoginReqDTO rFIDLoginReqDTO)
         {
+            var _data = new DataReturn();
 
             try
             {
@@ -359,6 +361,7 @@ namespace Edutronix.Repositry.Classes.User
 
         public async Task<DataReturn> assignRFID(AssignRFIDReqDTO assignRFIDReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
 

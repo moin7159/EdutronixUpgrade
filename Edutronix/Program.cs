@@ -26,10 +26,13 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using MQTTnet.AspNetCore;
 using System.Text;
 using System.Text.Json.Serialization;
+
+ThreadPool.SetMinThreads(200, 200);
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,14 +40,14 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-
+    //comment for server
     options.ListenAnyIP(5019);
 
 
-    options.ListenAnyIP(7108, listenOptions =>
-    {
-        listenOptions.UseHttps();
-    });
+    //options.ListenAnyIP(7108, listenOptions =>
+    //{
+    //    listenOptions.UseHttps();
+    //});
 
 
     options.ListenAnyIP(1883, listenOptions =>
@@ -63,7 +66,7 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.Services.AddCors();
 
 builder.Services.AddDbContext<ApplicationDbContext>(option =>
-    option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    option.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
@@ -125,28 +128,14 @@ builder.Services.AddSwaggerGen(options =>
                       "Example: \"Bearer 123456abcdef\"",
         Name = "Authorization",
         In = ParameterLocation.Header,
-        Scheme = "Bearer"
+        Type = SecuritySchemeType.ApiKey
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                },
-                Scheme = "oauth2",
-                Name = "Bearer",
-                In = ParameterLocation.Header
-            },
-            new List<string>()
-        }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = new List<string>()
     });
 });
-
 // Custom content type for .glb
 builder.Services.Configure<StaticFileOptions>(options =>
 {
@@ -166,10 +155,18 @@ builder.Services.AddConnections();
 
 builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
 
+builder.Services.AddMemoryCache();
+builder.Services.AddOutputCache(o =>
+{
+    o.AddBasePolicy(b => b.Expire(TimeSpan.FromHours(24)));
+});
 
 #endregion
 
 var app = builder.Build();
+
+app.UseOutputCache();
+
 
 #region Middleware
 
@@ -179,7 +176,7 @@ app.UseCors(policy => policy
     .AllowAnyHeader());
 
 app.UseSwagger();
-app.UseSwaggerUI(Style.Dark, o =>
+app.UseSwaggerUI(Theme.Dark, o =>
 {
     o.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
 });
@@ -198,11 +195,18 @@ app.UseStaticFiles(new StaticFileOptions
         Path.Combine(Directory.GetCurrentDirectory(), "Files")),
     RequestPath = "/Files"
 });
+
+var androidProvider = new FileExtensionContentTypeProvider();
+androidProvider.Mappings[".bundle"] = "application/octet-stream";
+androidProvider.Mappings[".hash"] = "application/octet-stream";
+androidProvider.Mappings[".json"] = "application/json";
+androidProvider.Mappings[".glb"] = "model/gltf-binary";
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
         Path.Combine(Directory.GetCurrentDirectory(), "Android")),
-    RequestPath = "/Android"
+    RequestPath = "/Android",
+    ContentTypeProvider = androidProvider
 });
 app.UseStaticFiles(new StaticFileOptions
 {

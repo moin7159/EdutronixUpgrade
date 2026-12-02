@@ -3,18 +3,19 @@ using DataModel.DTO.Request.VR;
 using DataModel.DTO.Response.VR;
 using DataModel.Model.User;
 using DataModel.Model.VRDevice;
+using Edutronix.Helper;
 using Edutronix.Repositry.Interface.Teacher;
 using Edutronix.SignalR;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace Edutronix.Repositry.Classes.Teacher
 {
     public class TeacherVR : ITeacherVR
     {
         private readonly ApplicationDbContext _db;
-        protected DataReturn _data;
-        private static TimeZoneInfo INDIAN_ZONE = TimeZoneInfo.FindSystemTimeZoneById("India Standard Time");
+        private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
         string date = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("dd/M/yyyy");
         string time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("hh:mm tt");
         private readonly IHubContext<VRMessage> _hub;
@@ -23,11 +24,11 @@ namespace Edutronix.Repositry.Classes.Teacher
         {
             _db = db;
             _hub = hub;
-            this._data = new();
             this._message = new();
         }
         public async Task<DataReturn> vrList(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
                 var vrList = await (from vr in _db.device_Masters
@@ -68,8 +69,47 @@ namespace Edutronix.Repositry.Classes.Teacher
             }
 
         }
+        public async Task<DataReturn> groupHistory(Guid id)
+        {
+            var _data = new DataReturn();
+            try
+            {
+                var results = await _db.VRGroups.Where(grp => grp.CreatedByTEACHER_ID == id).AsNoTracking().Select(grp => new
+                {
+                    GroupId = grp.GroupId,
+                    GroupName = grp.GroupName,
+                    StartDate = grp.StartDate,
+                    StartTime = grp.StartTime,
+                    EndTDate = grp.EndTDate,
+                    EndTime = grp.EndTime,
+                    IsActive = grp.IsActive
+                }).ToListAsync();
+
+                if (results == null || !results.Any())
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Group is Not Exist for this Teacher";
+                    _data.Result = null;
+                    return _data;
+                }
+
+                _data.IsSuccess = true;
+                _data.Message = "Success.";
+                _data.Result = results;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+
+        }
         public async Task<DataReturn> createGroup(VRCreateGrpReqDTO dto)
         {
+            var _data = new DataReturn();
             try
             {
                 VRGroup vRGroup = await _db.VRGroups.Where(m => m.CreatedByTEACHER_ID == dto.TEACHER_ID && m.IsActive == true).FirstOrDefaultAsync();
@@ -113,6 +153,7 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> vrAssign(VrAssignReqDTO vrAssignReqDTO)
         {
+            var _data = new DataReturn();
             try
             {
                 var vrSession = await (
@@ -237,37 +278,58 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> listGroup(Guid id)
         {
+            var _data = new DataReturn();
             try
             {
-                var myGroup = await (from grp in _db.VRGroups
-                                     where grp.CreatedByTEACHER_ID == id && grp.IsActive == true
-                                     select new GroupRespDTO
-                                     {
-                                         GroupId = grp.GroupId,
-                                         GroupName = grp.GroupName,
-                                         CreatedByTEACHER_ID = grp.CreatedByTEACHER_ID,
-                                         StartDate = grp.StartDate,
-                                         StartTime = grp.StartTime,
-                                         Sessions = grp.VRSessions.Where(m => m.IsActive == true).Select(s => new SessionRespDTO
-                                         {
-                                             SessionId = s.SessionId,
-                                             STUDENT_ID = s.STUDENT_ID,
-                                             StudentName = _db.student_Masters.Where(m => m.LOGIN_ID == s.STUDENT_ID).Select(m => m.FirstName + " " + m.SurName).FirstOrDefault(),
-                                             DeviceId = _db.device_Masters.Where(m => m.DeviceId == s.DeviceId).Select(m => m.UniqueId).FirstOrDefault(),
-                                             StartDate = s.StartDate,
-                                             StartTime = s.StartTime,
-                                         }).ToList()
-                                     }
-                                ).ToListAsync();
 
-                if (myGroup == null)
+                var results = await (from grp in _db.VRGroups.Include(g => g.VRContents)
+                                     where grp.CreatedByTEACHER_ID == id && grp.IsActive
+                                     from s in _db.VRSessions.Where(x => x.IsActive && x.VRGroups.Any(g => g.GroupId == grp.GroupId))
+                                         .DefaultIfEmpty()
+                                     let student = s == null ? null : _db.student_Masters.FirstOrDefault(x => x.LOGIN_ID == s.STUDENT_ID)
+                                     let device = s == null ? null : _db.device_Masters.FirstOrDefault(x => x.DeviceId == s.DeviceId)
+                                     select new
+                                     {
+                                         grp,
+                                         s,
+                                         studentName = student == null ? null : string.IsNullOrEmpty(student.SurName) ? student.FirstName
+                                                : student.FirstName + " " + student.SurName,
+                                         deviceUniqueId = device == null ? null : device.UniqueId.ToString()
+                                     }).ToListAsync();
+                if (results == null || !results.Any())
                 {
                     _data.IsSuccess = false;
                     _data.Message = "Group is Not Exist for this Teacher";
                     _data.Result = null;
                     return _data;
                 }
-
+                var myGroup = results.GroupBy(x => x.grp).Select(g => new GroupRespDTO
+                {
+                    GroupId = g.Key.GroupId,
+                    GroupName = g.Key.GroupName,
+                    CreatedByTEACHER_ID = g.Key.CreatedByTEACHER_ID,
+                    StartDate = g.Key.StartDate,
+                    StartTime = g.Key.StartTime,
+                    IsActive = g.Key.IsActive,
+                    VRContent = g.Key.VRContents.Select(c => new
+                    {
+                        ContentId = c.VRContentId,
+                        Title = c.Title,
+                        TypeId = c.TypeId,
+                        Image = "/" + c.Image,
+                        Path = "/" + c.Path
+                    }).FirstOrDefault(),
+                    Sessions = g.Where(x => x.s != null).Select(x => new SessionRespDTO
+                    {
+                        SessionId = x.s.SessionId,
+                        STUDENT_ID = x.s.STUDENT_ID,
+                        StudentName = x.studentName,
+                        DeviceId = Guid.Parse(x.deviceUniqueId),
+                        StartDate = x.s.StartDate,
+                        StartTime = x.s.StartTime,
+                        IsActive = x.s.IsActive,
+                    }).ToList()
+                }).ToList();
                 _data.IsSuccess = true;
                 _data.Message = "Success.";
                 _data.Result = myGroup;
@@ -282,9 +344,9 @@ namespace Edutronix.Repositry.Classes.Teacher
             }
 
         }
-
         public async Task<DataReturn> contAssign(ContAssignReqDTO dto)
         {
+            var _data = new DataReturn();
             try
             {
                 // 1. Single database trip to get everything needed for validation
@@ -301,8 +363,8 @@ namespace Edutronix.Repositry.Classes.Teacher
                                       ContentType = contentType,
                                       Sessions = g.VRSessions.Where(s => s.IsActive).ToList(),
                                       ClientIds = g.VRSessions.Where(s => s.IsActive)
-                                   .Join(_db.device_Masters, s => s.DeviceId, d => d.DeviceId, (s, d) => d.ClientId)
-                                   .ToList(),
+                                        .Join(_db.device_Masters, s => s.DeviceId, d => d.DeviceId, (s, d) => d.ClientId)
+                                        .ToList(),
                                       IsAlreadyAssigned = g.VRContents.Any()
                                   }).FirstOrDefaultAsync();
 
@@ -418,6 +480,7 @@ namespace Edutronix.Repositry.Classes.Teacher
         }
         public async Task<DataReturn> startSession(int groupId, Guid teacherId)
         {
+            var _data = new DataReturn();
             try
             {
                 var data = await (from g in _db.VRGroups
@@ -526,165 +589,335 @@ namespace Edutronix.Repositry.Classes.Teacher
                 return _data;
             }
         }
-        //public async Task<DataReturn> contAssign(ContAssignReqDTO dto)
-        //{
-        //    try
-        //    {
-        //        var isContent = await (
-        //                        from teach in _db.teacher_Masters
-        //                        where teach.LOGIN_ID == dto.TEACHER_ID && teach.VRMode == true
-        //                        from grp in _db.VRGroups
-        //                            .Where(g => g.GroupId == dto.GroupId && g.IsActive == true)
+        public async Task<DataReturn> endSession(int groupId, Guid teacherId)
+        {
+            var _data = new DataReturn();
+            try
+            {
+                var group = await _db.VRGroups
+                    .Where(g => g.GroupId == groupId
+                                && g.CreatedByTEACHER_ID == teacherId
+                                && g.IsActive)
+                    .Include(g => g.VRContents)
+                    .Include(g => g.VRSessions.Where(s => s.IsActive))
+                    .FirstOrDefaultAsync();
 
-        //                        from cont in _db.VRContents
-        //                        .Where(g => g.VRContentId == dto.contentId && g.Status == "ACTIVE")
-        //                        from contTyp in _db.contentTypeLists.Where(t => t.ContentType_ID == cont.TypeId).DefaultIfEmpty()
-        //                        select new
-        //                        {
-        //                            teach,
-        //                            grp,
-        //                            cont,
-        //                            contTyp,
-        //                            HasContent = grp.VRContents.Any(),
-        //                            Contents = grp.VRContents.Select(c => new
-        //                            {
-        //                                c.VRContentId,
-        //                                c.Title,
-        //                                c.TypeId,
-        //                                Type = _db.contentTypeLists.Where(t => t.ContentType_ID == c.TypeId).Select(t => t.ContentType).FirstOrDefault(),
-        //                                Image = "/" + c.Image,
-        //                                Path = "/" + c.Path
-        //                            }),
-        //                            Session = grp.VRSessions.Where(s => s.IsActive == true).ToList(),
-        //                            ClientIds = grp.VRSessions.Where(s => s.IsActive)
-        //                                        .Join(_db.device_Masters, s => s.DeviceId, d => d.DeviceId, (s, d) => d.ClientId).ToList()
-        //                        }).FirstOrDefaultAsync();
+                if (group == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Invalid group or teacher.";
+                    _data.Result = null;
+                    return _data;
+                }
+                if (group.VRSessions.Count == 0)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "No active sessions are available";
+                    _data.Result = null;
+                    return _data;
+                }
+                var teacherExists = await _db.teacher_Masters
+                    .AnyAsync(t => t.LOGIN_ID == teacherId && t.VRMode);
 
-        //        if (isContent == null)
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Teacher, Group, or Content not found.";
-        //            return _data;
-        //        }
-        //        if (isContent.teach == null)
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Teacher's VR mode disabled or not found.";
-        //            _data.Result = null;
-        //            return _data;
-        //        }
-        //        if (isContent.grp == null)
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Group Invalid or not active.";
-        //            _data.Result = null;
-        //            return _data;
-        //        }
-        //        if (isContent.cont == null)
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Content Invalid or not active.";
-        //            _data.Result = null;
-        //            return _data;
-        //        }
+                if (!teacherExists)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Teacher's VR mode disabled or not found.";
+                    _data.Result = null;
+                    return _data;
+                }
 
-        //        if (isContent.HasContent)
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Content already Assigned to this Group.";
-        //            _data.Result = isContent.Contents;
-        //            return _data;
-        //        }
-        //        if (!isContent.Session.Any())
-        //        {
-        //            _data.IsSuccess = false;
-        //            _data.Message = "Group has no active student sessions.";
-        //            _data.Result = isContent.Contents;
-        //            return _data;
-        //        }
+                var sessions = group.VRSessions.ToList();
+                var deviceIds = sessions
+                    .Select(s => s.DeviceId)
+                    .Distinct()
+                    .ToList();
 
-        //        if (isContent.grp.VRContents == null)
-        //            isContent.grp.VRContents = new List<VRContent>();
+                var devices = deviceIds.Count == 0
+                    ? new List<Device_Master>()
+                    : await _db.device_Masters
+                        .Where(d => deviceIds.Contains(d.DeviceId))
+                        .ToListAsync();
 
-        //        isContent.grp.VRContents.Add(isContent.cont);
+                foreach (var session in sessions)
+                {
+                    session.IsActive = false;
+                    session.EndTDate = date;
+                    session.EndTime = time;
+                }
+
+                foreach (var device in devices)
+                {
+                    device.IsAssigned = false;
+                }
+
+                group.VRContents.Clear();
+
+                await _db.SaveChangesAsync();
+
+                _message.Code = 100;
+                _message.Action = "DISPLAY";
+                _message.From = "SERVER";
+                _message.Message = "Session Ended";
+                _message.Data = "";
+
+                var clientIds = devices
+                    .Select(d => d.ClientId)
+                    .Distinct()
+                    .ToList();
+
+                if (clientIds.Count > 0)
+                {
+                    await _hub.Clients.Clients(clientIds)
+                        .SendAsync("ReceiveMessage", _message);
+                }
+
+                _data.IsSuccess = true;
+                _data.Message = $"Session Ended for Group: {group.GroupName} ID: {group.GroupId}";
+                _data.Result = null;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
+        public async Task<DataReturn> removeGroup(int groupId, Guid teacherId)
+        {
+            var _data = new DataReturn();
+            try
+            {
+                var group = await _db.VRGroups
+                    .Where(g => g.GroupId == groupId
+                                && g.CreatedByTEACHER_ID == teacherId
+                                && g.IsActive)
+                    .Include(g => g.VRContents)
+                    .Include(g => g.VRSessions.Where(s => s.IsActive))
+                    .FirstOrDefaultAsync();
+
+                if (group == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Invalid group or teacher.";
+                    _data.Result = null;
+                    return _data;
+                }
+                if (group.VRSessions.Count > 0)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Group Has Active Sessions. End all sessions before removing the group.";
+                    _data.Result = null;
+                    return _data;
+                }
+                var teacherExists = await _db.teacher_Masters
+                    .AnyAsync(t => t.LOGIN_ID == teacherId && t.VRMode);
+
+                if (!teacherExists)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Teacher's VR mode disabled or not found.";
+                    _data.Result = null;
+                    return _data;
+                }
+
+                group.IsActive = false;
+                group.EndTime = time;
+                group.EndTDate = date;
+
+                await _db.SaveChangesAsync();
+
+                _message.Code = 100;
+                _message.Action = "DISPLAY";
+                _message.From = "SERVER";
+                _message.Message = "Group Removed";
+                _message.Data = "";
 
 
-        //        foreach (var session in isContent.Session)
-        //        {
-        //            await _db.Entry(session)
-        //                .Collection(x => x.VRContents)
-        //                .LoadAsync();
+                _data.IsSuccess = true;
+                _data.Message = $"Group Removed: {group.GroupName} ID: {group.GroupId}";
+                _data.Result = null;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
+        public async Task<DataReturn> historyByGroup(int groupId, Guid teacherId)
+        {
+            var _data = new DataReturn();
+            try
+            {
+                var group = await _db.VRGroups
+                    .AsNoTracking()
+                    .Where(g => g.GroupId == groupId
+                                && g.CreatedByTEACHER_ID == teacherId)
+                    .Select(g => new GroupRespDTO
+                    {
+                        GroupId = g.GroupId,
+                        GroupName = g.GroupName,
+                        CreatedByTEACHER_ID = g.CreatedByTEACHER_ID,
+                        StartDate = g.StartDate,
+                        StartTime = g.StartTime,
+                        IsActive = g.IsActive
+                    })
+                    .FirstOrDefaultAsync();
 
-        //            if (!session.VRContents.Any(c =>
-        //                c.VRContentId == isContent.cont.VRContentId))
-        //            {
-        //                session.VRContents.Add(isContent.cont);
-        //            }
-        //        }
+                if (group == null)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "Group does not exist for this teacher.";
+                    _data.Result = null;
+                    return _data;
+                }
 
-        //        //isContent.Session.ForEach(s =>
-        //        //{
-        //        //    if (s.VRContents == null) s.VRContents = new List<VRContent>();
-        //        //    s.VRContents.Add(isContent.cont);
-        //        //});
+                group.VRContent = await _db.VRContents.AsNoTracking()
+                                    .Where(c => c.VRSessions.Any(s => s.VRGroups.Any(g => g.GroupId == groupId)))
+                                    .Select(c => new
+                                    {
+                                        ContentId = c.VRContentId,
+                                        c.Title,
+                                        c.TypeId,
+                                        Image = "/" + c.Image,
+                                        Path = "/" + c.Path
+                                    })
+                                    .ToListAsync();
 
-        //        using var transaction = await _db.Database.BeginTransactionAsync();
-        //        try
-        //        {
-        //            // ... updates ...
-        //            await _db.SaveChangesAsync();
-        //            await transaction.CommitAsync();
-        //        }
-        //        catch
-        //        {
-        //            await transaction.RollbackAsync();
-        //            throw;
-        //        }
-        //        // await _db.SaveChangesAsync();
+                group.Sessions = await (from s in _db.VRSessions.AsNoTracking()
+                                        where s.VRGroups.Any(g => g.GroupId == groupId)
+                                        join student in _db.student_Masters.AsNoTracking()
+                                            on s.STUDENT_ID equals student.LOGIN_ID into studentJoin
+                                        from student in studentJoin.DefaultIfEmpty()
+                                        join device in _db.device_Masters.AsNoTracking()
+                                            on s.DeviceId equals device.DeviceId into deviceJoin
+                                        from device in deviceJoin.DefaultIfEmpty()
+                                        select new SessionRespDTO
+                                        {
+                                            SessionId = s.SessionId,
+                                            STUDENT_ID = s.STUDENT_ID,
+                                            StudentName = student == null
+                                                ? null
+                                                : string.IsNullOrEmpty(student.SurName)
+                                                    ? student.FirstName
+                                                    : student.FirstName + " " + student.SurName,
+                                            DeviceId = device.UniqueId,
+                                            StartDate = s.StartDate,
+                                            StartTime = s.StartTime,
+                                            IsActive = s.IsActive
+                                        }).ToListAsync();
 
-        //        _message.Code = 101;
-        //        _message.Action = "LOAD";
-        //        _message.From = "SERVER";
-        //        _message.Message = $"Load Content: {isContent.cont.VRContentId}";
-        //        _message.Data = new
-        //        {
-        //            ContentId = isContent.cont.VRContentId,
-        //            Title = isContent.cont.Title,
-        //            TypeId = isContent.cont.TypeId,
-        //            Type = isContent.contTyp.ContentType,
-        //            IsFile = isContent.contTyp.IsFile,
-        //            Image = "/" + isContent.cont.Image,
-        //            Path = "/" + isContent.cont.Path
-        //        };
+                _data.IsSuccess = true;
+                _data.Message = "Success.";
+                _data.Result = group;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
+        public async Task<DataReturn> historyByStudent(Guid studentId, Guid teacherId)
+        {
+            var _data = new DataReturn();
+            try
+            {
+                var sessions = await _db.VRSessions
+                    .AsNoTracking()
+                    .AsSplitQuery()
+                    .Where(s => s.STUDENT_ID == studentId
+                                && s.TEACHER_ID == teacherId
+                                && s.VRGroups.Any(g =>
+                                    g.CreatedByTEACHER_ID == teacherId))
+                    .Include(s => s.VRGroups)
+                    .Include(s => s.VRContents)
+                    .ToListAsync();
 
+                if (sessions.Count == 0)
+                {
+                    _data.IsSuccess = false;
+                    _data.Message = "No VR session history found for this student.";
+                    _data.Result = null;
+                    return _data;
+                }
 
+                var deviceIds = sessions
+                    .Select(s => s.DeviceId)
+                    .Distinct()
+                    .ToList();
 
-        //        await _hub.Clients.Clients(isContent.ClientIds).SendAsync("ReceiveMessage", _message);
+                var devices = await _db.device_Masters
+                    .AsNoTracking()
+                    .Where(d => deviceIds.Contains(d.DeviceId))
+                    .Select(d => new { d.DeviceId, d.UniqueId })
+                    .ToDictionaryAsync(d => d.DeviceId, d => d.UniqueId);
 
+                var student = await _db.student_Masters
+                    .AsNoTracking()
+                    .Where(s => s.LOGIN_ID == studentId)
+                    .Select(s => new { s.FirstName, s.SurName })
+                    .FirstOrDefaultAsync();
 
-        //        _data.IsSuccess = true;
-        //        _data.Message = $"Content Assigned to Group: {isContent.grp.GroupName} ID: {isContent.grp.GroupId}";
-        //        _data.Result = new
-        //        {
-        //            ContentId = isContent.cont.VRContentId,
-        //            Title = isContent.cont.Title,
-        //            TypeId = isContent.cont.TypeId,
-        //            Type = isContent.contTyp.ContentType,
-        //            IsFile = isContent.contTyp.IsFile,
-        //            Image = "/" + isContent.cont.Image,
-        //            Path = "/" + isContent.cont.Path
-        //        };
-        //        return _data;
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _data.IsSuccess = false;
-        //        _data.Message = "Server Error." + ex.Message;
-        //        _data.Result = null;
-        //        return _data;
-        //    }
-        //}
+                var studentName = student == null
+                    ? null
+                    : string.IsNullOrEmpty(student.SurName)
+                        ? student.FirstName
+                        : student.FirstName + " " + student.SurName;
+
+                var result = sessions.Select(session => new
+                {
+                    SessionId = session.SessionId,
+                    STUDENT_ID = session.STUDENT_ID,
+                    StudentName = studentName,
+                    DeviceId = devices.TryGetValue(session.DeviceId, out var uniqueId)
+                        ? (Guid?)uniqueId
+                        : null,
+                    session.StartDate,
+                    session.StartTime,
+                    session.EndTDate,
+                    session.EndTime,
+                    session.IsActive,
+                    Groups = session.VRGroups
+                        .Where(g => g.CreatedByTEACHER_ID == teacherId)
+                        .Select(g => new
+                        {
+                            g.GroupId,
+                            g.GroupName
+                        })
+                        .ToList(),
+                    VRContent = session.VRContents
+                        .Select(c => new
+                        {
+                            ContentId = c.VRContentId,
+                            c.Title,
+                            c.TypeId,
+                            Image = "/" + c.Image,
+                            Path = "/" + c.Path
+                        })
+                        .ToList()
+                }).ToList();
+
+                _data.IsSuccess = true;
+                _data.Message = "Success.";
+                _data.Result = result;
+                return _data;
+            }
+            catch (Exception ex)
+            {
+                _data.IsSuccess = false;
+                _data.Message = "Server Error." + ex.Message;
+                _data.Result = null;
+                return _data;
+            }
+        }
 
     }
-
 }

@@ -25,7 +25,7 @@ namespace Edutronix.Helper
             return otp;
         }
 
-        public string sendotp(string mobile, string email)
+        public async Task<string> SendOtpAsync(string mobile, string email)
         {
             var otp = GenerateOTP();
 
@@ -41,12 +41,12 @@ namespace Edutronix.Helper
             request.AddParameter("flash", 0);
             request.AddParameter("numbers", mobile);
 
-            RestResponse response = client.Execute(request);
+            RestResponse response = await client.ExecuteAsync(request);
 
             string subject = "Your One Time Password (OTP) for " + email + " and " + mobile;
             string mailBody = "Dear User<br/><br/>Your One Time Password (OTP) for Edutronix - Edurobotix App is " + otp + " For Account:<br/>Email: " + email + "<br/>Contact: " + mobile + "<br/> This OTP is Valid for 20 Min only.<br/><br/><br/>";
             string mailids = email + ",moin.deshmukh1@gmail.com";
-            sendmail(mailids, subject, mailBody);
+            await SendMailAsync(mailids, subject, mailBody);
 
             var encriptotp = Encrypt(otp);
 
@@ -55,7 +55,7 @@ namespace Edutronix.Helper
 
         }
 
-        public void sendmail(string mailBcc, string subject, string mailBody)
+        public async Task SendMailAsync(string mailBcc, string subject, string mailBody)
         {
             //use System.Net.Mail; namespace
 
@@ -82,7 +82,7 @@ namespace Edutronix.Helper
             smtp.EnableSsl = false;
             try
             {
-                smtp.Send(mail);
+                await smtp.SendMailAsync(mail);
             }
             catch { }
         }
