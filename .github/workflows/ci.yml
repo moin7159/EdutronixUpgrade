@@ -22,4 +22,4 @@ jobs:
         run: dotnet build --configuration Release
 
       - name: Test chalao
-        run: dotnet test --no-build
+        run: run: dotnet test --configuration Release
