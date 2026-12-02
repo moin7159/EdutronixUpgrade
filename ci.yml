@@ -1,0 +1,24 @@
+# Trigger test
+name: Edutronix CI
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code lo
+        uses: actions/checkout@v4
+
+      - name: .NET 11 setup karo
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build karo
+        run: dotnet build --configuration Release
+
+      - name: Test chalao
+        run: dotnet test --no-build
