@@ -23,3 +23,6 @@ jobs:
 
       - name: Test chalao
         run: dotnet test --configuration Release
+        
+      - name: Docker image banao
+        run: docker build -f Edutronix/Dockerfile -t edutronix:ci .
