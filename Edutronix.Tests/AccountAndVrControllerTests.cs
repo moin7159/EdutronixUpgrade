@@ -422,7 +422,7 @@ public class AccountAndVrControllerTests
     {
         var controller = new UserController(Mock.Of<IUser>());
 
-        Assert.IsType<BadRequestResult>(controller.DownloadGLB("..\\outside.glb"));
+        Assert.IsType<BadRequestResult>(controller.DownloadGLB(Path.Combine("..", "outside.glb")));
         Assert.IsType<NotFoundResult>(controller.DownloadGLB("missing-" + Guid.NewGuid() + ".glb"));
     }
 
@@ -431,7 +431,7 @@ public class AccountAndVrControllerTests
     {
         var controller = new UserController(Mock.Of<IUser>());
 
-        Assert.IsType<BadRequestResult>(controller.Android("..\\outside.apk"));
+        Assert.IsType<BadRequestResult>(controller.Android(Path.Combine("..", "outside.apk")));
         Assert.IsType<NotFoundResult>(controller.Android("missing-" + Guid.NewGuid() + ".apk"));
     }
 }
