@@ -10,19 +10,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Code lo
+      - name: Get Code
         uses: actions/checkout@v4
 
-      - name: .NET 11 setup karo
+      - name: .NET 11 setup
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '11.0.x'
 
-      - name: Build karo
+      - name: Build
         run: dotnet build --configuration Release
 
-      - name: Test chalao
+      - name: Run Test
         run: dotnet test --configuration Release
         
-      - name: Docker image banao
+      - name: Build Docker Image
         run: docker build -f Edutronix/Dockerfile -t edutronix:ci .
