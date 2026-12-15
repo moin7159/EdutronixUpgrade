@@ -10,6 +10,7 @@ using Edutronix.Repositry.Interface.User;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
+using StackExchange.Redis;
 using System.Net;
 using Xunit;
 
@@ -23,7 +24,7 @@ public class DatalistAndRfidControllerTests
         datalist.Setup(x => x.stateList())
             .ReturnsAsync(new DataReturn { IsSuccess = true, Message = "Loaded", Result = expected });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(datalist.Object, cache);
+        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
 
         var result = await controller.StateList();
 
@@ -42,7 +43,7 @@ public class DatalistAndRfidControllerTests
         var datalist = new Mock<IDatalist>();
         using var cache = new MemoryCache(new MemoryCacheOptions());
         cache.Set("StateList_All", cached);
-        var controller = new DatalistController(datalist.Object, cache);
+        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
 
         var result = await controller.StateList();
 
@@ -60,7 +61,7 @@ public class DatalistAndRfidControllerTests
         datalist.Setup(x => x.stateList())
             .ReturnsAsync(new DataReturn { IsSuccess = false, Message = "Unavailable", Result = Array.Empty<string>() });
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(datalist.Object, cache);
+        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
 
         var result = await controller.StateList();
 
@@ -142,7 +143,7 @@ public class DatalistAndRfidControllerTests
     public async Task GetIP_ReturnsRequestIpAddress()
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(Mock.Of<IDatalist>(), cache);
+        var controller = new DatalistController(Mock.Of<IDatalist>(), cache, Mock.Of<IConnectionMultiplexer>());
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         httpContext.Connection.RemoteIpAddress = IPAddress.Parse("127.0.0.1");
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = httpContext };
@@ -158,7 +159,7 @@ public class DatalistAndRfidControllerTests
     public async Task GetUserAgent_ReturnsRequestHeader()
     {
         using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(Mock.Of<IDatalist>(), cache);
+        var controller = new DatalistController(Mock.Of<IDatalist>(), cache, Mock.Of<IConnectionMultiplexer>());
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         httpContext.Request.Headers.UserAgent = "Test Client";
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = httpContext };

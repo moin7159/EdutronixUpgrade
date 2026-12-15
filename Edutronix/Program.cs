@@ -28,6 +28,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MQTTnet.AspNetCore;
+using StackExchange.Redis;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -161,6 +162,10 @@ builder.Services.AddOutputCache(o =>
     o.AddBasePolicy(b => b.Expire(TimeSpan.FromHours(24)));
 });
 
+var redisConnection = builder.Configuration["Redis:ConnectionString"];
+builder.Services.AddSingleton<IConnectionMultiplexer>(
+    ConnectionMultiplexer.Connect(redisConnection)
+);
 #endregion
 
 var app = builder.Build();
@@ -255,6 +260,19 @@ app.UseMqttServer(server =>
 {
     //holder.Server = server;
     mqttAuth.Configure(server);
+});
+app.MapGet("/redis-test", async (IConnectionMultiplexer redis) =>
+{
+    var db = redis.GetDatabase();
+    var cached = await db.StringGetAsync("api-test");
+    if (!cached.IsNullOrEmpty)
+    {
+        return "CACHE se: " + cached.ToString();
+    }
+
+    var freshData = "DB se laya: " + DateTime.Now.ToString("HH:mm:ss");
+    await db.StringSetAsync("api-test", freshData, TimeSpan.FromMinutes(1));
+    return freshData;
 });
 
 #endregion

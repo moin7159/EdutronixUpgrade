@@ -9,6 +9,8 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Net.Http.Headers;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
+using StackExchange.Redis;
+using System.Text.Json;
 
 namespace Edutronix.Controllers.Datalist
 {
@@ -18,12 +20,14 @@ namespace Edutronix.Controllers.Datalist
     {
         private readonly IDatalist _datalist;
         private readonly IMemoryCache _cache;
+        private readonly IConnectionMultiplexer _redis;
 
 
-        public DatalistController(IDatalist datalist, IMemoryCache cache)
+        public DatalistController(IDatalist datalist, IMemoryCache cache, IConnectionMultiplexer redis)
         {
             _datalist = datalist;
             _cache = cache;
+            _redis = redis;
         }
 
         [AllowAnonymous]
@@ -76,11 +80,25 @@ namespace Edutronix.Controllers.Datalist
             });
         }
 
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult<APIResponse>> CountryList()
         {
             var apiResponse = new APIResponse();
+            var db = _redis.GetDatabase();
+            var cacheKey = "country-list";
+
+            var cached = await db.StringGetAsync(cacheKey);
+            if (!cached.IsNullOrEmpty)
+            {
+                apiResponse.IsSuccess = true;
+                apiResponse.Result = JsonSerializer.Deserialize<object>(cached.ToString());
+                apiResponse.Messages = "From Cache";
+                apiResponse.statusCode = HttpStatusCode.OK;
+                return Ok(apiResponse);
+            }
+
             var response = await _datalist.countryList();
 
             if (!response.IsSuccess)
@@ -91,6 +109,8 @@ namespace Edutronix.Controllers.Datalist
                 apiResponse.statusCode = HttpStatusCode.BadRequest;
                 return BadRequest(apiResponse);
             }
+
+            await db.StringSetAsync(cacheKey, JsonSerializer.Serialize(response.Result), TimeSpan.FromMinutes(30));
 
             apiResponse.IsSuccess = true;
             apiResponse.Result = response.Result;

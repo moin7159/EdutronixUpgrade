@@ -17,4 +17,4 @@ services:
       - ./Edutronix/Uploads:/app/Uploads
       - ./Edutronix/Subject:/app/Subject
     environment:
-      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=EdutronixAPI;Username=postgres;Password=123456
+      - ConnectionStrings__DefaultConnection=Host=192.168.1.50;Port=5432;Database=EdutronixAPI;Username=edutronix_user;Password=Aman#7159
