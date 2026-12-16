@@ -34,6 +34,7 @@ using System.Text.Json.Serialization;
 
 ThreadPool.SetMinThreads(200, 200);
 
+DotNetEnv.Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -66,8 +67,9 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services.AddCors();
 
+var postgresConnection = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION") ?? builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(option =>
-    option.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    option.UseNpgsql(postgresConnection));
 
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
@@ -156,7 +158,7 @@ builder.Services.AddConnections();
 
 builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
 
-var redisConnection = builder.Configuration["Redis:ConnectionString"];
+var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? builder.Configuration["Redis:ConnectionString"]; 
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConnection)
 );
