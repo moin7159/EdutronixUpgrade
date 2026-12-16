@@ -31,6 +31,7 @@ using MQTTnet.AspNetCore;
 using StackExchange.Redis;
 using System.Text;
 using System.Text.Json.Serialization;
+using Prometheus;
 
 ThreadPool.SetMinThreads(200, 200);
 
@@ -242,8 +243,11 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
+app.UseHttpMetrics();
 // API + SignalR + MQTT over WebSocket
+
+app.MapMetrics();
+
 app.UseEndpoints(endpoints =>
 {
     endpoints.MapControllers();
