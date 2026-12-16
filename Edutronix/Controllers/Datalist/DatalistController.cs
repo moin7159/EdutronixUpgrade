@@ -1,16 +1,11 @@
 ﻿using DataModel.DTO.Response;
-using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Datalist;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.OutputCaching;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Net.Http.Headers;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
-using StackExchange.Redis;
-using System.Text.Json;
 
 namespace Edutronix.Controllers.Datalist
 {
@@ -19,87 +14,18 @@ namespace Edutronix.Controllers.Datalist
     public class DatalistController : ControllerBase
     {
         private readonly IDatalist _datalist;
-        private readonly IMemoryCache _cache;
-        private readonly IConnectionMultiplexer _redis;
 
-
-        public DatalistController(IDatalist datalist, IMemoryCache cache, IConnectionMultiplexer redis)
+        public DatalistController(IDatalist datalist)
         {
             _datalist = datalist;
-            _cache = cache;
-            _redis = redis;
         }
-
-        [AllowAnonymous]
-        [HttpGet]
-        [OutputCache(Duration = 86400)]
-
-        public async Task<ActionResult<APIResponse>> StateList()
-        {
-            const string cacheKey = "StateList_All";
-
-            // 1. Pehle cache check
-            if (_cache.TryGetValue(cacheKey, out var cachedData))
-            {
-                return Ok(new APIResponse
-                {
-                    IsSuccess = true,
-                    Result = cachedData,
-                    Messages = "State / UT List [Cache].",
-                    statusCode = HttpStatusCode.OK
-                });
-            }
-
-            // 2. Cache miss to DB call
-            var response = await _datalist.stateList();
-
-            if (!response.IsSuccess)
-            {
-                return BadRequest(new APIResponse
-                {
-                    IsSuccess = false,
-                    Result = response.Result,
-                    Messages = response.Message,
-                    statusCode = HttpStatusCode.BadRequest
-                });
-            }
-
-            // 3. Success hai tabhi cache me daal
-            var cacheOptions = new MemoryCacheEntryOptions()
-               .SetAbsoluteExpiration(TimeSpan.FromHours(24))
-               .SetSlidingExpiration(TimeSpan.FromHours(2));
-
-            _cache.Set(cacheKey, response.Result, cacheOptions);
-
-            return Ok(new APIResponse
-            {
-                IsSuccess = true,
-                Result = response.Result,
-                Messages = response.Message,
-                statusCode = HttpStatusCode.OK
-            });
-        }
-
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         [AllowAnonymous]
         [HttpGet]
-        public async Task<ActionResult<APIResponse>> CountryList()
+        public async Task<ActionResult<APIResponse>> StateList()
         {
             var apiResponse = new APIResponse();
-            var db = _redis.GetDatabase();
-            var cacheKey = "country-list";
-
-            var cached = await db.StringGetAsync(cacheKey);
-            if (!cached.IsNullOrEmpty)
-            {
-                apiResponse.IsSuccess = true;
-                apiResponse.Result = JsonSerializer.Deserialize<object>(cached.ToString());
-                apiResponse.Messages = "From Cache";
-                apiResponse.statusCode = HttpStatusCode.OK;
-                return Ok(apiResponse);
-            }
-
-            var response = await _datalist.countryList();
+            var response = await _datalist.stateList();
 
             if (!response.IsSuccess)
             {
@@ -110,7 +36,29 @@ namespace Edutronix.Controllers.Datalist
                 return BadRequest(apiResponse);
             }
 
-            await db.StringSetAsync(cacheKey, JsonSerializer.Serialize(response.Result), TimeSpan.FromMinutes(30));
+            apiResponse.IsSuccess = true;
+            apiResponse.Result = response.Result;
+            apiResponse.Messages = response.Message;
+            apiResponse.statusCode = HttpStatusCode.OK;
+            return Ok(apiResponse);
+        }
+
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<ActionResult<APIResponse>> CountryList()
+        {
+            var apiResponse = new APIResponse();
+            var response = await _datalist.countryList();
+
+            if (!response.IsSuccess)
+            {
+                apiResponse.IsSuccess = false;
+                apiResponse.Result = response.Result;
+                apiResponse.Messages = response.Message;
+                apiResponse.statusCode = HttpStatusCode.BadRequest;
+                return BadRequest(apiResponse);
+            }
 
             apiResponse.IsSuccess = true;
             apiResponse.Result = response.Result;

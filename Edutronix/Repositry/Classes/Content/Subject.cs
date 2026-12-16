@@ -5,17 +5,22 @@ using DataModel.Model.User;
 using Edutronix.Helper;
 using Edutronix.Repositry.Interface.Content;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
+using System.Text.Json;
 
 namespace Edutronix.Repositry.Classes.Content
 {
     public class Subject : ISubject
     {
         private readonly ApplicationDbContext _db;
+        private readonly IConnectionMultiplexer _redis;
+
         private static TimeZoneInfo INDIAN_ZONE = TimeZoneHelper.IndianZone;
 
-        public Subject(ApplicationDbContext db)
+        public Subject(ApplicationDbContext db, IConnectionMultiplexer redis)
         {
             _db = db;
+            _redis = redis;
         }
 
         public async Task<DataReturn> allSubjects()
@@ -23,6 +28,18 @@ namespace Edutronix.Repositry.Classes.Content
             var _data = new DataReturn();
             try
             {
+                var db = _redis.GetDatabase();
+                var cacheKey = "all-subjects-list";
+
+                var cached = await db.StringGetAsync(cacheKey);
+                if (!cached.IsNullOrEmpty)
+                {
+                    _data.IsSuccess = true;
+                    _data.Message = "Subjects List. From Cache";
+                    _data.Result = JsonSerializer.Deserialize<object>(cached.ToString());
+                    return _data;
+                }
+
                 var subjects = await _db.subject_Masters
                 .Include(s => s.Classes)
                 .Include(s => s.Levels)
@@ -47,7 +64,7 @@ namespace Edutronix.Repositry.Classes.Content
                     _data.Result = null;
                     return _data;
                 }
-
+                await db.StringSetAsync(cacheKey, JsonSerializer.Serialize(subjects), TimeSpan.FromHours(24));
                 _data.IsSuccess = true;
                 _data.Message = "Success.";
                 _data.Result = subjects;
@@ -215,6 +232,8 @@ namespace Edutronix.Repositry.Classes.Content
                 _db.subject_Masters.Add(subject);
                 await _db.SaveChangesAsync();
 
+                var db = _redis.GetDatabase();
+                await db.KeyDeleteAsync("all-subjects-list");
 
                 _data.IsSuccess = true;
                 _data.Message = "Subject Created Successfully";

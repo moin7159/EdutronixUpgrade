@@ -8,23 +8,20 @@ using Edutronix.MQTT;
 using Edutronix.Repositry.Interface.Datalist;
 using Edutronix.Repositry.Interface.User;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
 using Moq;
-using StackExchange.Redis;
 using System.Net;
 using Xunit;
 
 public class DatalistAndRfidControllerTests
 {
     [Fact]
-    public async Task StateList_Success_CachesRepositoryResult()
+    public async Task StateList_Success_ReturnsRepositoryResult()
     {
         var expected = new[] { "state" };
         var datalist = new Mock<IDatalist>();
         datalist.Setup(x => x.stateList())
             .ReturnsAsync(new DataReturn { IsSuccess = true, Message = "Loaded", Result = expected });
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
+        var controller = new DatalistController(datalist.Object);
 
         var result = await controller.StateList();
 
@@ -32,36 +29,34 @@ public class DatalistAndRfidControllerTests
         var response = Assert.IsType<APIResponse>(ok.Value);
         Assert.True(response.IsSuccess);
         Assert.Equal(expected, response.Result);
-        Assert.Same(expected, cache.Get("StateList_All"));
         datalist.Verify(x => x.stateList(), Times.Once);
     }
 
     [Fact]
-    public async Task StateList_CacheHit_DoesNotCallRepositoryAgain()
+    public async Task StateList_Success_CallsRepositoryOnce()
     {
-        var cached = new[] { "cached" };
+        var expected = new[] { "state" };
         var datalist = new Mock<IDatalist>();
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        cache.Set("StateList_All", cached);
-        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
+        datalist.Setup(x => x.stateList())
+            .ReturnsAsync(new DataReturn { IsSuccess = true, Message = "Loaded", Result = expected });
+        var controller = new DatalistController(datalist.Object);
 
         var result = await controller.StateList();
 
         var ok = Assert.IsType<OkObjectResult>(result.Result);
         var response = Assert.IsType<APIResponse>(ok.Value);
         Assert.True(response.IsSuccess);
-        Assert.Same(cached, response.Result);
-        datalist.Verify(x => x.stateList(), Times.Never);
+        Assert.Equal(expected, response.Result);
+        datalist.Verify(x => x.stateList(), Times.Once);
     }
 
     [Fact]
-    public async Task StateList_RepositoryFailure_ReturnsBadRequestAndDoesNotCache()
+    public async Task StateList_RepositoryFailure_ReturnsBadRequest()
     {
         var datalist = new Mock<IDatalist>();
         datalist.Setup(x => x.stateList())
             .ReturnsAsync(new DataReturn { IsSuccess = false, Message = "Unavailable", Result = Array.Empty<string>() });
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(datalist.Object, cache, Mock.Of<IConnectionMultiplexer>());
+        var controller = new DatalistController(datalist.Object);
 
         var result = await controller.StateList();
 
@@ -69,7 +64,6 @@ public class DatalistAndRfidControllerTests
         var response = Assert.IsType<APIResponse>(badRequest.Value);
         Assert.False(response.IsSuccess);
         Assert.Equal(HttpStatusCode.BadRequest, response.statusCode);
-        Assert.Null(cache.Get("StateList_All"));
     }
 
     [Fact]
@@ -142,8 +136,7 @@ public class DatalistAndRfidControllerTests
     [Fact]
     public async Task GetIP_ReturnsRequestIpAddress()
     {
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(Mock.Of<IDatalist>(), cache, Mock.Of<IConnectionMultiplexer>());
+        var controller = new DatalistController(Mock.Of<IDatalist>());
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         httpContext.Connection.RemoteIpAddress = IPAddress.Parse("127.0.0.1");
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = httpContext };
@@ -158,8 +151,7 @@ public class DatalistAndRfidControllerTests
     [Fact]
     public async Task GetUserAgent_ReturnsRequestHeader()
     {
-        using var cache = new MemoryCache(new MemoryCacheOptions());
-        var controller = new DatalistController(Mock.Of<IDatalist>(), cache, Mock.Of<IConnectionMultiplexer>());
+        var controller = new DatalistController(Mock.Of<IDatalist>());
         var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
         httpContext.Request.Headers.UserAgent = "Test Client";
         controller.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext { HttpContext = httpContext };

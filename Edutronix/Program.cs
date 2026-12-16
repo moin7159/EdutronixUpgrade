@@ -156,12 +156,6 @@ builder.Services.AddConnections();
 
 builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
 
-builder.Services.AddMemoryCache();
-builder.Services.AddOutputCache(o =>
-{
-    o.AddBasePolicy(b => b.Expire(TimeSpan.FromHours(24)));
-});
-
 var redisConnection = builder.Configuration["Redis:ConnectionString"];
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConnection)
@@ -170,7 +164,7 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(
 
 var app = builder.Build();
 
-app.UseOutputCache();
+
 
 
 #region Middleware
@@ -213,6 +207,12 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/Android",
     ContentTypeProvider = androidProvider
 });
+//app.UseDirectoryBrowser(new DirectoryBrowserOptions
+//{
+//    FileProvider = new PhysicalFileProvider(
+//        Path.Combine(Directory.GetCurrentDirectory(), "Android")),
+//    RequestPath = "/Android"
+//});
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(
@@ -261,19 +261,7 @@ app.UseMqttServer(server =>
     //holder.Server = server;
     mqttAuth.Configure(server);
 });
-app.MapGet("/redis-test", async (IConnectionMultiplexer redis) =>
-{
-    var db = redis.GetDatabase();
-    var cached = await db.StringGetAsync("api-test");
-    if (!cached.IsNullOrEmpty)
-    {
-        return "CACHE se: " + cached.ToString();
-    }
 
-    var freshData = "DB se laya: " + DateTime.Now.ToString("HH:mm:ss");
-    await db.StringSetAsync("api-test", freshData, TimeSpan.FromMinutes(1));
-    return freshData;
-});
 
 #endregion
 

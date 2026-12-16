@@ -2,23 +2,39 @@
 using DataModel.Model.User;
 using Edutronix.Repositry.Interface.Datalist;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
+using System.Text.Json;
 
 namespace Edutronix.Repositry.Classes.Datalist
 {
     public class Datalist : IDatalist
     {
         private readonly ApplicationDbContext _db;
-        public Datalist(ApplicationDbContext db)
+        private readonly IConnectionMultiplexer _redis;
+        public Datalist(ApplicationDbContext db, IConnectionMultiplexer redis)
         {
             _db = db;
+            _redis = redis;
         }
         public async Task<DataReturn> stateList()
         {
             var _data = new DataReturn();
             try
             {
-                var stateFromDb = await _db.stateLists.AsNoTracking().OrderBy(m => m.StateName).ToListAsync();
+                var db = _redis.GetDatabase();
+                var cacheKey = "state-list";
 
+                var cached = await db.StringGetAsync(cacheKey);
+                if (!cached.IsNullOrEmpty)
+                {
+                    _data.IsSuccess = true;
+                    _data.Message = "State List. From Cache";
+                    _data.Result = JsonSerializer.Deserialize<object>(cached.ToString());
+                    return _data;
+                }
+
+                var stateFromDb = await _db.stateLists.AsNoTracking().OrderBy(m => m.StateName).ToListAsync();
+                await db.StringSetAsync(cacheKey, JsonSerializer.Serialize(stateFromDb), TimeSpan.FromHours(24));
                 _data.IsSuccess = true;
                 _data.Message = "State / UT List.";
                 _data.Result = stateFromDb;
@@ -38,7 +54,21 @@ namespace Edutronix.Repositry.Classes.Datalist
             var _data = new DataReturn();
             try
             {
+                var db = _redis.GetDatabase();
+                var cacheKey = "country-list";
+
+                var cached = await db.StringGetAsync(cacheKey);
+                if (!cached.IsNullOrEmpty)
+                {
+                    _data.IsSuccess = true;
+                    _data.Message = "Country List. From Cache";
+                    _data.Result = JsonSerializer.Deserialize<object>(cached.ToString());
+                    return _data;
+                }
+
                 var stateFromDb = await _db.nationLists.OrderBy(m => m.NATION_ID).ToListAsync();
+
+                await db.StringSetAsync(cacheKey, JsonSerializer.Serialize(stateFromDb), TimeSpan.FromHours(24));
 
                 _data.IsSuccess = true;
                 _data.Message = "Country List.";
@@ -52,7 +82,6 @@ namespace Edutronix.Repositry.Classes.Datalist
                 _data.Result = null;
                 return _data;
             }
-
         }
         public async Task<DataReturn> castList()
         {
