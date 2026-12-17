@@ -1,4 +1,3 @@
-# test-branch se change - PR practice
 services:
   api:
     build:
@@ -16,5 +15,7 @@ services:
       - ./Edutronix/Files:/app/Files
       - ./Edutronix/Uploads:/app/Uploads
       - ./Edutronix/Subject:/app/Subject
+    env_file:
+      - .env
     environment:
-      - ConnectionStrings__DefaultConnection=Host=192.168.1.50;Port=5432;Database=EdutronixAPI;Username=edutronix_user;Password=Aman#7159
+      - ASPNETCORE_URLS=http://+:5019
