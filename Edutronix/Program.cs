@@ -28,10 +28,10 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MQTTnet.AspNetCore;
+using Prometheus;
 using StackExchange.Redis;
 using System.Text;
 using System.Text.Json.Serialization;
-using Prometheus;
 
 ThreadPool.SetMinThreads(200, 200);
 
@@ -114,6 +114,23 @@ builder.Services
             ValidateIssuer = false,
             ValidateAudience = false
         };
+        x.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path = context.HttpContext.Request.Path;
+
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    (path.StartsWithSegments("/VRConnect") ||
+                     path.StartsWithSegments("/RFIDConnect")))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services
@@ -159,7 +176,7 @@ builder.Services.AddConnections();
 
 builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
 
-var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? builder.Configuration["Redis:ConnectionString"]; 
+var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? builder.Configuration["Redis:ConnectionString"];
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConnection)
 );
