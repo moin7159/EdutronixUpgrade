@@ -71,6 +71,7 @@ builder.Services.AddCors();
 var postgresConnection = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION") ?? builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<ApplicationDbContext>(option =>
     option.UseNpgsql(postgresConnection));
+var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? builder.Configuration["Redis:ConnectionString"];
 
 builder.Services.AddScoped<IUser, User>();
 builder.Services.AddScoped<IProfessional, Professional>();
@@ -90,7 +91,7 @@ builder.Services.AddScoped<ISubject, Subject>();
 builder.Services.AddScoped<IVRContent, VRContentCls>();
 builder.Services.AddScoped<IVRAdmin, VRAdmin>();
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR().AddStackExchangeRedis(redisConnection);
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
 builder.Services.AddSingleton<MqttAuth>();
 
@@ -176,7 +177,7 @@ builder.Services.AddConnections();
 
 builder.Services.AddSingleton<IMqttClientPublisher, MqttClientPublisher>();
 
-var redisConnection = Environment.GetEnvironmentVariable("REDIS_CONNECTION") ?? builder.Configuration["Redis:ConnectionString"];
+
 builder.Services.AddSingleton<IConnectionMultiplexer>(
     ConnectionMultiplexer.Connect(redisConnection)
 );
