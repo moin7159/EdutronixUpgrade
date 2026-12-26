@@ -91,7 +91,13 @@ builder.Services.AddScoped<ISubject, Subject>();
 builder.Services.AddScoped<IVRContent, VRContentCls>();
 builder.Services.AddScoped<IVRAdmin, VRAdmin>();
 
-builder.Services.AddSignalR().AddStackExchangeRedis(redisConnection);
+var channelPrefix = Environment.GetEnvironmentVariable("SIGNALR_CHANNEL_PREFIX") ?? "edutronix-local";
+
+builder.Services.AddSignalR()
+    .AddStackExchangeRedis(redisConnection, options =>
+    {
+        options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal(channelPrefix);
+    });
 builder.Services.AddSingleton<IUserIdProvider, CustomUserIdProvider>();
 builder.Services.AddSingleton<MqttAuth>();
 
