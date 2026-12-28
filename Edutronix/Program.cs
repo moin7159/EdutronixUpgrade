@@ -21,6 +21,7 @@ using Edutronix.Repositry.Interface.User;
 using Edutronix.Repositry.Interface.Vr;
 using Edutronix.SignalR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.EntityFrameworkCore;
@@ -92,6 +93,10 @@ builder.Services.AddScoped<IVRContent, VRContentCls>();
 builder.Services.AddScoped<IVRAdmin, VRAdmin>();
 
 var channelPrefix = Environment.GetEnvironmentVariable("SIGNALR_CHANNEL_PREFIX") ?? "edutronix-local";
+
+builder.Services.AddDataProtection().SetApplicationName(channelPrefix).PersistKeysToStackExchangeRedis(
+        ConnectionMultiplexer.Connect(redisConnection),
+        channelPrefix + "-dataprotection-keys"); 
 
 builder.Services.AddSignalR()
     .AddStackExchangeRedis(redisConnection, options =>
