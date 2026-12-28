@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using StackExchange.Redis;
+
 
 namespace Edutronix.SignalR
 {
@@ -17,11 +19,14 @@ namespace Edutronix.SignalR
         string date = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("dd/M/yyyy");
         string time = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, INDIAN_ZONE).ToString("hh:mm tt");
         protected SignalrMessage _message;
+        private readonly IConnectionMultiplexer _redis;
 
-        public VRMessage(ApplicationDbContext db, IConfiguration configuration)
+
+        public VRMessage(ApplicationDbContext db, IConfiguration configuration, IConnectionMultiplexer redis)
         {
             _db = db;
             secretKey = configuration.GetValue<string>("ApiSettings:Secret");
+            _redis = redis;
             _message = new();
         }
 
@@ -71,14 +76,21 @@ namespace Edutronix.SignalR
                 else if (role == "TEACHER")
                 {
                     var teacherFromDb = await _db.teacher_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LOGIN_ID);
-                    teacherFromDb.VRMode = true;
-                    await _db.SaveChangesAsync();
-                    _message.Code = 100;
-                    _message.Action = "DISPLAY";
-                    _message.From = "SERVER";
-                    _message.Message = $"Welcome {USER_ID}";
-                    _message.Data = "";
-                    await Clients.Caller.SendAsync("ReceiveMessage", _message);
+                    if (teacherFromDb != null)
+                    {
+                        teacherFromDb.VRMode = true;
+                        await _db.SaveChangesAsync();
+
+                        var redisDb = _redis.GetDatabase();
+                        await redisDb.StringSetAsync("teacher-connection:" + LOGIN_ID, id, TimeSpan.FromDays(1));
+
+                        _message.Code = 100;
+                        _message.Action = "DISPLAY";
+                        _message.From = "SERVER";
+                        _message.Message = $"Welcome {USER_ID}";
+                        _message.Data = "";
+                        await Clients.Caller.SendAsync("ReceiveMessage", _message);
+                    }
                 }
 
             }
@@ -136,19 +148,31 @@ namespace Edutronix.SignalR
                 }
                 else if (role == "TEACHER")
                 {
-                    var teacherFromDb = await _db.teacher_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LOGIN_ID);
-                    teacherFromDb.VRMode = false;
-                    await _db.SaveChangesAsync();
+                    var id = Context.ConnectionId.ToString();
+                    var redisDb = _redis.GetDatabase();
+                    var savedId = await redisDb.StringGetAsync("teacher-connection:" + LOGIN_ID);
 
-                    List<string> vrList = await _db.device_Masters.Where(m => m.SCHOOL_ID == teacherFromDb.SCHOOL_ID && m.IsOnline == true && m.Status == "ACTIVE").Select(m => m.UniqueId.ToString().ToLower()).ToListAsync();
+                    if (!savedId.HasValue || savedId == id)
+                    {
+                        await redisDb.KeyDeleteAsync("teacher-connection:" + LOGIN_ID);
 
-                    _message.Code = 100;
-                    _message.Action = "DISPLAY";
-                    _message.From = "SERVER";
-                    _message.Message = $"Teacher:- {USER_ID} is Disconnected";
-                    _message.Data = "";
+                        var teacherFromDb = await _db.teacher_Masters.FirstOrDefaultAsync(m => m.LOGIN_ID == LOGIN_ID);
+                        if (teacherFromDb != null)
+                        {
+                            teacherFromDb.VRMode = false;
+                            await _db.SaveChangesAsync();
 
-                    await Clients.Users(vrList).SendAsync("ReceiveMessage", _message);
+                            List<string> vrList = await _db.device_Masters.Where(m => m.SCHOOL_ID == teacherFromDb.SCHOOL_ID && m.IsOnline == true && m.Status == "ACTIVE").Select(m => m.UniqueId.ToString().ToLower()).ToListAsync();
+
+                            _message.Code = 100;
+                            _message.Action = "DISPLAY";
+                            _message.From = "SERVER";
+                            _message.Message = $"Teacher:- {USER_ID} is Disconnected";
+                            _message.Data = "";
+
+                            await Clients.Users(vrList).SendAsync("ReceiveMessage", _message);
+                        }
+                    }
                 }
                 Console.WriteLine(Context.ConnectionId + " - disconnected");
                 await base.OnDisconnectedAsync(exception);
